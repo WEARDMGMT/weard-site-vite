@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { execSync } from "node:child_process";
+import { ASIANCY_COPY, ASIANCY_LANGS } from "../src/weard/asiancy-i18n.js";
 
 const origin = "https://weardmgmt.com";
 const pages = [
@@ -140,6 +141,37 @@ for (const [path, title, description, body, card] of [...pages, ...creators]) {
   await write(join("dist", `${path}.html`), html);
 }
 
+// Asiancy in each language: /asiancy (English) plus /<lang>/asiancy, each with its own title,
+// description, html lang, translated content, and hreflang links to every other version.
+const hreflangLinks = ASIANCY_LANGS.map((l) => `<link rel="alternate" hreflang="${l.htmlLang}" href="${origin}${l.path}" />`).join("\n    ")
+  + `\n    <link rel="alternate" hreflang="x-default" href="${origin}/asiancy" />`;
+for (const l of ASIANCY_LANGS) {
+  const t = ASIANCY_COPY[l.code];
+  const url = `${origin}${l.path}`;
+  const switcher = `<p>${ASIANCY_LANGS.map((o) => `<a href="${o.path}" hreflang="${o.htmlLang}" lang="${o.htmlLang}">${escapeHtml(o.label)}</a>`).join(" · ")}</p>`;
+  const inner = `${switcher}<h1>Asiancy</h1><p>${escapeHtml(t.kicker)}</p><h2>${escapeHtml(t.introLines.join(" "))}</h2><p>${escapeHtml(t.introCopy)}</p>`
+    + `<h2>${escapeHtml(t.statementTitle.join(""))}</h2><p>${escapeHtml(t.statementBody)}</p>`
+    + `<ul>${t.services.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join("")}</ul>`
+    + `<h2>${escapeHtml(t.campaignsTitle.join(" "))}</h2><p>${escapeHtml(t.campaignsIntro)}</p><ul>${t.campaignServices.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
+    + `<h2>${escapeHtml(t.teamTitle.join(" "))}</h2><p>${escapeHtml(t.teamIntro)}</p>`
+    + `<h2>${escapeHtml(t.playbookTitle.join(" "))}</h2><ol>${t.steps.map(([, title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join("")}</ol>`
+    + `<p><a href="/contact">${escapeHtml(t.ctaButton)}</a></p>`;
+  const html = template
+    .replace(/<html lang="[^"]*">/, `<html lang="${l.htmlLang}">`)
+    .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(t.metaTitle)}</title>`)
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*("\s*\/?>)/s, `$1${escapeHtml(t.metaDescription)}$2`)
+    .replace(/(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${url}$2\n    ${hreflangLinks}`)
+    .replace(/(<meta\s+property="og:title"\s+content=")[^"]*("\s*\/?>)/, `$1${escapeHtml(t.metaTitle)}$2`)
+    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*("\s*\/?>)/s, `$1${escapeHtml(t.metaDescription)}$2`)
+    .replace(/(<meta\s+property="og:url"\s+content=")[^"]*("\s*\/?>)/, `$1${url}$2`)
+    .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*("\s*\/?>)/, `$1${escapeHtml(t.metaTitle)}$2`)
+    .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*("\s*\/?>)/s, `$1${escapeHtml(t.metaDescription)}$2`)
+    .replace('<div id="root"></div>', fallback(inner));
+  await write(join("dist", `${l.path.slice(1)}.html`), html);
+}
+
 // Sitemap: same URLs as public/sitemap.xml, plus <lastmod> so Google knows when to re-crawl.
 const sitemap = await readFile("dist/sitemap.xml", "utf8");
-await writeFile("dist/sitemap.xml", sitemap.replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
+const languageUrls = ASIANCY_LANGS.filter((l) => l.code !== "en")
+  .map((l) => `  <url>\n    <loc>${origin}${l.path}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`).join("");
+await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${languageUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));

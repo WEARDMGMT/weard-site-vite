@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
+import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n.js";
 import { Instagram, Mail, ArrowRight, ArrowUp, Menu, X, Youtube, UploadCloud, ShieldCheck } from "lucide-react";
 // Simple TikTok icon (outline) to match lucide style
 const TikTokIcon = ({ size = 16, className = "" }) => (
@@ -870,6 +871,7 @@ const initialRoute = (creators) => {
     if (creator) return { page: "profile", creator };
   }
   if (RETIRED_SEO_PATHS.has(normalized)) return { page: "asiancy", creator: null };
+  if (asiancyLangFromPath(normalized)) return { page: "asiancy", creator: null };
   const match = Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
   return { page: match?.[0] || "not-found", creator: null };
 };
@@ -936,6 +938,7 @@ export default function App() {
   const [selectedCreator, setSelectedCreator] = useState(() => initialRoute(creators).creator);
   const [enquiryCreator, setEnquiryCreator] = useState("");
   const [enquiryList, setEnquiryList] = useState([]);
+  const [asiancyLang, setAsiancyLang] = useState(() => (typeof window === "undefined" ? "en" : asiancyLangFromPath(window.location.pathname) || "en"));
   const [contactMode, setContactMode] = useState("default");
   const [shortlist, setShortlist] = useState(() => {
     try {
@@ -984,6 +987,13 @@ export default function App() {
       setActivePage("asiancy");
       return;
     }
+    const lang = asiancyLangFromPath(normalized);
+    if (lang) {
+      setAsiancyLang(lang);
+      setSelectedCreator(null);
+      setActivePage("asiancy");
+      return;
+    }
     const match = Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
     setSelectedCreator(null);
     setActivePage(match?.[0] || "not-found");
@@ -993,6 +1003,7 @@ export default function App() {
     const path = options.path || PAGE_PATHS[k] || "/";
     setActivePage(k);
     if (k !== "profile") setSelectedCreator(null);
+    if (k === "asiancy") setAsiancyLang(options.lang || "en");
     setMenuOpen(false);
     if (k === "contact") {
       setEnquiryCreator(options.creatorName || "");
@@ -1082,6 +1093,11 @@ useEffect(() => {
         description: "The requested page could not be found. Return to the WEARD Management homepage.",
       },
     };
+    const asiancyLanguage = ASIANCY_LANGS.find((l) => l.code === asiancyLang) || ASIANCY_LANGS[0];
+    if (activePage === "asiancy") {
+      meta.asiancy = { title: ASIANCY_COPY[asiancyLanguage.code].metaTitle, description: ASIANCY_COPY[asiancyLanguage.code].metaDescription };
+    }
+    document.documentElement.lang = activePage === "asiancy" ? asiancyLanguage.htmlLang : "en-GB";
     const metaConfig = meta[activePage] || meta["not-found"];
     document.title = metaConfig.title;
     const descriptionTag =
@@ -1100,7 +1116,7 @@ useEffect(() => {
       document.querySelector('link[rel="canonical"]') ||
       document.head.appendChild(document.createElement("link"));
     canonical.setAttribute("rel", "canonical");
-    const pagePath = PAGE_PATHS[activePage] || window.location.pathname;
+    const pagePath = activePage === "asiancy" ? asiancyLanguage.path : PAGE_PATHS[activePage] || window.location.pathname;
     canonical.setAttribute("href", `https://weardmgmt.com${pagePath}`);
     const socialUrl = `https://weardmgmt.com${pagePath}`;
     const setMeta = (selector, attribute, value) => {
@@ -1112,7 +1128,7 @@ useEffect(() => {
     setMeta('meta[property="og:url"]', "content", socialUrl);
     setMeta('meta[name="twitter:title"]', "content", metaConfig.title);
     setMeta('meta[name="twitter:description"]', "content", metaConfig.description);
-  }, [activePage]);
+  }, [activePage, asiancyLang]);
 
   useEffect(() => {
     const people = creators.map((creator) => {
@@ -1187,7 +1203,7 @@ useEffect(() => {
           )}
           {activePage === "asiancy" && (
             <motion.section key="asiancy" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <Asiancy onNav={navigate} />
+              <Asiancy onNav={navigate} lang={asiancyLang} onLang={(code) => navigate("asiancy", { lang: code, path: ASIANCY_LANGS.find((l) => l.code === code).path })} />
             </motion.section>
           )}
           {activePage === "privacy" && (
@@ -1950,35 +1966,10 @@ function StickyMobileCta({ onNav }) {
 
 
 // ======= HOME =======
-function Asiancy({ onNav }) {
-  const services = [
-    ["01", "Market growth", "Positioning, audience intelligence, and a practical plan for your brand's next stage in the UK."],
-    ["02", "Culture-first creative", "Big campaign ideas translated through local behaviour—not just local language."],
-    ["03", "Creator ecosystems", "The right voices, communities, and cultural connectors to build deeper local relevance."],
-    ["04", "Activate & optimise", "Production, activation, reporting, and rapid iteration from one cross-border team."],
-  ];
-  const steps = [
-    ["01 / Understand", "We find the cultural opportunity", "Category codes, competitors, communities, and the space your brand can credibly own."],
-    ["02 / Position", "We make the story connect", "A UK proposition that keeps the original spark of the brand fully intact."],
-    ["03 / Activate", "We create sustained attention", "Creators, content, partnerships, and experiences built to deepen recognition and demand."],
-    ["04 / Scale", "We turn momentum into growth", "Live insight, optimisation, and a repeatable playbook for continued growth."],
-  ];
-  const deliverables = [
-    "Market-entry strategy",
-    "Cultural insight",
-    "Creative platform",
-    "Creator casting",
-    "Campaign production",
-    "Measurement & learning",
-  ];
-  const campaignServices = [
-    "Strategy and creative direction",
-    "Creator discovery and shortlist presentation",
-    "Outreach, negotiation, contracts, and onboarding",
-    "Briefing, approvals, schedules, and delivery management",
-    "Live campaign tracking and creator communication",
-    "Reporting, insights, and recommendations",
-  ];
+function Asiancy({ onNav, lang = "en", onLang }) {
+  const t = ASIANCY_COPY[lang] || ASIANCY_COPY.en;
+  const services = t.services.map(([title, body], i) => [`0${i + 1}`, title, body]);
+  const { steps, deliverables, campaignServices } = t;
 
   return (
     <section className="dark asiancy-page culture-page">
@@ -1986,33 +1977,53 @@ function Asiancy({ onNav }) {
       <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
       <div className="asiancy-orb asiancy-orb--two" aria-hidden="true" />
       <img className="asiancy-dragon-mark" src="/media/WEARD SEOCONDARY LOGO/ChatGPT Image Sep 12, 2026, 06_54_23 PM.png" alt="" aria-hidden="true" />
-      <div className="asiancy-shell">
+      <div className="asiancy-shell" lang={(ASIANCY_LANGS.find((l) => l.code === lang) || ASIANCY_LANGS[0]).htmlLang}>
+        <nav className="asiancy-langs" aria-label={t.languageLabel}>
+          <span aria-hidden="true">文 A</span>
+          {ASIANCY_LANGS.map((l) => (
+            <a
+              key={l.code}
+              href={l.path}
+              hrefLang={l.htmlLang}
+              lang={l.htmlLang}
+              aria-current={l.code === lang ? "true" : undefined}
+              className={l.code === lang ? "is-active" : undefined}
+              onClick={(e) => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !onLang) return;
+                e.preventDefault();
+                onLang(l.code);
+              }}
+            >
+              {l.label}
+            </a>
+          ))}
+        </nav>
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
           className="asiancy-hero"
         >
-          <div className="asiancy-kicker"><span /> Talent. Culture. Markets.</div>
+          <div className="asiancy-kicker"><span /> {t.kicker}</div>
           <div className="asiancy-hero__stamp" aria-hidden="true">APAC<br />↔ UK</div>
           <h1 className="asiancy-wordmark" aria-label="Asiancy">Asiancy<span>.</span></h1>
           <div className="asiancy-intro">
-            <p>UK ↔ Asia.<br />Culture travels both ways.</p>
+            <p>{t.introLines[0]}<br />{t.introLines[1]}</p>
             <div className="asiancy-intro__copy">
-              <p>We connect UK and Asian culture: helping APAC brands reach UK audiences, UK brands move into Hong Kong, China, Thailand and wider APAC, and both speak meaningfully to Asian diaspora audiences in Britain.</p>
-              <button type="button" onClick={() => onNav("contact")}>Plan your next stage <ArrowRight size={16} /></button>
+              <p>{t.introCopy}</p>
+              <button type="button" onClick={() => onNav("contact")}>{t.introCta} <ArrowRight size={16} /></button>
             </div>
           </div>
         </motion.div>
 
-        <div className="asiancy-ticker" aria-label="Our markets and capabilities">
-          <div><span>APAC AMBITION</span><i>✦</i><span>UK CULTURE</span><i>✦</i><span>WESTERN GROWTH</span><i>✦</i><span>CREATOR POWER</span><i>✦</i><span>LOCAL RELEVANCE</span></div>
+        <div className="asiancy-ticker">
+          <div>{t.ticker.map((item, i) => <React.Fragment key={item}>{i > 0 && <i>✦</i>}<span>{item}</span></React.Fragment>)}</div>
         </div>
 
         <div className="asiancy-statement">
-          <p className="asiancy-section-label">The opportunity</p>
-          <h2>Growth starts with what already makes your brand <em>matter.</em></h2>
-          <p>Whether you are preparing to launch or building on an established UK presence, Asiancy turns the strength of your brand into local relevance, demand, and lasting momentum.</p>
+          <p className="asiancy-section-label">{t.statementLabel}</p>
+          <h2>{t.statementTitle[0]}<em>{t.statementTitle[1]}</em></h2>
+          <p>{t.statementBody}</p>
         </div>
 
         <div className="asiancy-services">
@@ -2040,11 +2051,11 @@ function Asiancy({ onNav }) {
           aria-labelledby="asiancy-campaigns-title"
         >
           <div>
-            <p className="asiancy-section-label">Full-service influencer marketing</p>
-            <h2 id="asiancy-campaigns-title">Creator campaigns.<br />Managed end to end.</h2>
+            <p className="asiancy-section-label">{t.campaignsLabel}</p>
+            <h2 id="asiancy-campaigns-title">{t.campaignsTitle[0]}<br />{t.campaignsTitle[1]}</h2>
           </div>
           <div>
-            <p className="asiancy-deliverables__intro">From the first audience insight to the final performance report, Asiancy brings strategy, creators, production, and measurement together in one connected campaign team.</p>
+            <p className="asiancy-deliverables__intro">{t.campaignsIntro}</p>
             <ul>
               {campaignServices.map((service) => <li key={service}>{service}</li>)}
             </ul>
@@ -2059,11 +2070,11 @@ function Asiancy({ onNav }) {
           aria-labelledby="asiancy-deliverables-title"
         >
           <div>
-            <p className="asiancy-section-label">One connected team</p>
-            <h2 id="asiancy-deliverables-title">From first insight<br />to market impact.</h2>
+            <p className="asiancy-section-label">{t.teamLabel}</p>
+            <h2 id="asiancy-deliverables-title">{t.teamTitle[0]}<br />{t.teamTitle[1]}</h2>
           </div>
           <div>
-            <p className="asiancy-deliverables__intro">No hand-offs between strategy and execution. One senior, cross-border team stays close from the first workshop to the final learning report.</p>
+            <p className="asiancy-deliverables__intro">{t.teamIntro}</p>
             <ul>
               {deliverables.map((deliverable) => <li key={deliverable}>{deliverable}</li>)}
             </ul>
@@ -2072,8 +2083,8 @@ function Asiancy({ onNav }) {
 
         <div className="asiancy-playbook">
           <div className="asiancy-playbook__head">
-            <p className="asiancy-section-label">The growth playbook</p>
-            <h2>Build relevance.<br />Keep growing.</h2>
+            <p className="asiancy-section-label">{t.playbookLabel}</p>
+            <h2>{t.playbookTitle[0]}<br />{t.playbookTitle[1]}</h2>
           </div>
           <div className="asiancy-steps">
             {steps.map(([eyebrow, title, body], index) => (
@@ -2085,13 +2096,13 @@ function Asiancy({ onNav }) {
         </div>
 
         <div className="asiancy-proof">
-          <p>APAC perspective.</p><p>UK market fluency.</p><p>Ideas built for growth.</p>
+          {t.proof.map((line) => <p key={line}>{line}</p>)}
         </div>
 
         <div className="asiancy-cta">
-          <div><span>Ready when you are</span><p>Turn momentum<br />into lasting growth.</p></div>
+          <div><span>{t.ctaLabel}</span><p>{t.ctaLines[0]}<br />{t.ctaLines[1]}</p></div>
           <button type="button" onClick={() => onNav("contact")}>
-            Grow with us <ArrowRight size={18} />
+            {t.ctaButton} <ArrowRight size={18} />
           </button>
         </div>
       </div>

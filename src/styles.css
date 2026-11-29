@@ -1170,3 +1170,17 @@ body.weard-loading {
 @media (max-width: 640px) { .has-shortlist .scroll-top-btn { bottom: 9.5rem; } }
 .roster-reach dd { white-space: nowrap; }
 @media (max-width: 480px) { .roster-reach dd { font-size: 1.2rem; } }
+
+/* ===== Asiancy: language switcher + non-Latin typography ===== */
+.asiancy-langs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: 2rem; }
+.asiancy-langs > span { margin-right: .35rem; font-size: .75rem; font-weight: 800; color: rgba(255,255,255,.5); letter-spacing: .05em; }
+.asiancy-langs a { display: inline-flex; align-items: center; min-height: 36px; padding: .35rem .85rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.75); font-size: .85rem; font-weight: 600; transition: background .2s, color .2s, border-color .2s; }
+.asiancy-langs a:hover { border-color: rgba(255,255,255,.5); color: #fff; }
+.asiancy-langs a.is-active { background: #fff; border-color: #fff; color: #111; }
+.asiancy-langs a:focus-visible { outline: 2px solid #21e7ec; outline-offset: 2px; }
+/* Tight negative tracking and very low line-height suit Latin capitals but crush CJK and Thai glyphs. */
+.asiancy-shell:not(:lang(en)) :is(h2, h3, .asiancy-intro > p:first-child, .asiancy-cta p) { letter-spacing: -.01em; line-height: 1.2; }
+.asiancy-shell:not(:lang(en)) .asiancy-kicker { letter-spacing: .12em; }
+.asiancy-shell:lang(ko) { word-break: keep-all; }
+.asiancy-shell:lang(ja), .asiancy-shell:lang(zh) { line-break: strict; }
+.asiancy-shell:lang(th) :is(h2, h3, .asiancy-cta p) { line-height: 1.35; }
