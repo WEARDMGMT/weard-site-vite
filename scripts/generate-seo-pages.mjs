@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { execSync } from "node:child_process";
 
 const origin = "https://weardmgmt.com";
 const pages = [
@@ -27,6 +28,8 @@ const template = await readFile("dist/index.html", "utf8");
 // Real page content for crawlers. React replaces #root as soon as the app starts, so visitors
 // see the full design; Google and link previews get readable HTML and links without running JS.
 const share = JSON.parse(await readFile("src/weard/creator-share.json", "utf8"));
+// Date of the latest commit: used for sitemap <lastmod> and dateModified.
+const lastUpdated = (() => { try { return execSync("git log -1 --format=%cs", { encoding: "utf8" }).trim(); } catch { return new Date().toISOString().slice(0, 10); } })();
 const stats = JSON.parse(await readFile("src/weard/roster-stats.json", "utf8")).creators;
 const appSource = await readFile("src/weard/App.jsx", "utf8");
 const rosterBlock = appSource.slice(appSource.indexOf("const STARTER_CREATORS"), appSource.indexOf("\n];", appSource.indexOf("const STARTER_CREATORS")));
@@ -50,6 +53,48 @@ const creatorHtml = (c) => {
     + `<p>${escapeHtml(bioFor(c.name) || c.summary)}</p>${reach ? `<ul>${reach}</ul>` : ""}`
     + `<p><a href="/contact">Work with ${escapeHtml(c.name)}</a> · <a href="/roster">See the full roster</a></p></article>`
     + `<h2>More WEARD creators</h2><ul>${share.filter((o) => o.slug !== c.slug).map((o) => `<li><a href="/creators/${o.slug}">${escapeHtml(o.name)}</a></li>`).join("")}</ul>`;
+};
+// Structured data Google reads for creator name searches: a profile page about a Person.
+const creatorJsonLd = (c) => {
+  const s = stats[c.slug] || {};
+  const url = `${origin}/creators/${c.slug}`;
+  const sameAs = [c.instagram && `https://www.instagram.com/${c.instagram}/`, c.tiktok && `https://www.tiktok.com/@${c.tiktok}`].filter(Boolean);
+  const counter = (platform, count) => count && { "@type": "InteractionCounter", interactionType: "https://schema.org/FollowAction", userInteractionCount: count, description: `${platform} followers` };
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": `${url}#page`,
+        url,
+        name: `${c.name} | WEARD Creator Roster`,
+        dateModified: lastUpdated,
+        isPartOf: { "@id": `${origin}/#website` },
+        mainEntity: {
+          "@type": "Person",
+          "@id": `${url}#person`,
+          name: c.name,
+          alternateName: c.handle,
+          description: bioFor(c.name) || c.summary,
+          image: `${origin}${c.image}`,
+          jobTitle: `${c.category} creator`,
+          url,
+          sameAs,
+          memberOf: { "@id": `${origin}/#organization` },
+          agentInteractionStatistic: [counter("Instagram", s.instagram_followers), counter("TikTok", s.tiktok_followers)].filter(Boolean),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "Roster", item: `${origin}/roster` },
+          { "@type": "ListItem", position: 3, name: c.name, item: url },
+        ],
+      },
+    ],
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>`;
 };
 const fallback = (inner) => `<div id="root"><div class="seo-fallback">${navHtml}<main>${inner}</main>${footerHtml}</div></div>`;
 
@@ -89,7 +134,12 @@ for (const [path, title, description, body, card] of [...pages, ...creators]) {
       .replace(/(<meta\s+name="twitter:image:alt"\s+content=")[^"]*("\s*\/?>)/, `$1${escapeHtml(card.alt)}$2`)
       .replace(/(<meta\s+property="og:type"\s+content=")[^"]*("\s*\/?>)/, `$1profile$2`);
   }
+  if (creator) html = html.replace("</head>", `${creatorJsonLd(creator)}\n  </head>`);
   // Written as dist/<path>.html (not <path>/index.html): GitHub Pages then serves /about directly,
   // matching the canonical tag and sitemap, instead of 301-redirecting to /about/.
   await write(join("dist", `${path}.html`), html);
 }
+
+// Sitemap: same URLs as public/sitemap.xml, plus <lastmod> so Google knows when to re-crawl.
+const sitemap = await readFile("dist/sitemap.xml", "utf8");
+await writeFile("dist/sitemap.xml", sitemap.replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));

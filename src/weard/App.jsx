@@ -53,7 +53,7 @@ const ScrollToTopButton = ({ elevated = false }) => {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`fixed right-4 z-40 inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm font-semibold text-neutral-800 shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900/90 dark:text-neutral-100 dark:hover:bg-neutral-900 sm:right-6 ${
+      className={`scroll-top-btn fixed right-4 z-40 inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm font-semibold text-neutral-800 shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900/90 dark:text-neutral-100 dark:hover:bg-neutral-900 sm:right-6 ${
         elevated ? "bottom-28" : "bottom-6"
       }`}
       aria-label="Scroll back to top"
@@ -874,12 +874,87 @@ const initialRoute = (creators) => {
   return { page: match?.[0] || "not-found", creator: null };
 };
 
+// ======= SHORTLIST =======
+// Brands tick creators on the roster or a profile, then send one enquiry listing all of them.
+// Saved in this browser only (localStorage), so it survives page changes and reloads.
+const SHORTLIST_KEY = "weard-shortlist";
+const ShortlistContext = React.createContext({ slugs: [], has: () => false, toggle: () => {}, clear: () => {} });
+const useShortlist = () => React.useContext(ShortlistContext);
+const listNames = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+
+function ShortlistButton({ creator, className = "" }) {
+  const { has, toggle } = useShortlist();
+  const on = has(creator);
+  const name = creator.rosterName || creator.name;
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggle(creator); }}
+      aria-pressed={on}
+      aria-label={on ? `Remove ${name} from your shortlist` : `Add ${name} to your shortlist`}
+      className={cn("shortlist-toggle", on && "is-on", className)}
+    >
+      <span aria-hidden="true">{on ? "✓" : "+"}</span> {on ? "Shortlisted" : "Shortlist"}
+    </button>
+  );
+}
+
+function ShortlistBar({ creators, onEnquire }) {
+  const { slugs, toggle, clear } = useShortlist();
+  const picked = slugs.map((slug) => creators.find((c) => creatorSlug(c) === slug)).filter(Boolean);
+  if (!picked.length) return null;
+  return (
+    <div className="shortlist-bar" role="region" aria-label="Your shortlist">
+      <div className="shortlist-bar__inner">
+        <div className="shortlist-bar__people">
+          <span className="shortlist-bar__label">Your shortlist · {picked.length}</span>
+          <ul>
+            {picked.map((c) => (
+              <li key={creatorSlug(c)}>
+                <img src={c.photo || c.profile_image} alt="" />
+                <span>{c.rosterName || c.name}</span>
+                <button type="button" onClick={() => toggle(c)} aria-label={`Remove ${c.name}`}><X size={12} /></button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="shortlist-bar__actions">
+          <button type="button" className="shortlist-bar__clear" onClick={clear}>Clear</button>
+          <button type="button" className={`shortlist-bar__go ${GRADIENT}`} onClick={() => onEnquire(picked.map((c) => c.name))}>
+            Enquire about {picked.length === 1 ? (picked[0].rosterName || picked[0].name) : `all ${picked.length}`} <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const creators = STARTER_CREATORS;
   const [activePage, setActivePage] = useState(() => initialRoute(creators).page);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedCreator, setSelectedCreator] = useState(() => initialRoute(creators).creator);
   const [enquiryCreator, setEnquiryCreator] = useState("");
+  const [enquiryList, setEnquiryList] = useState([]);
+  const [contactMode, setContactMode] = useState("default");
+  const [shortlist, setShortlist] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(SHORTLIST_KEY) || "[]");
+      return Array.isArray(saved) ? saved.filter((slug) => typeof slug === "string").slice(0, 20) : [];
+    } catch { return []; }
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem(SHORTLIST_KEY, JSON.stringify(shortlist)); } catch { /* private mode */ }
+  }, [shortlist]);
+  const shortlistValue = useMemo(() => ({
+    slugs: shortlist,
+    has: (creator) => shortlist.includes(creatorSlug(creator)),
+    toggle: (creator) => {
+      const slug = creatorSlug(creator);
+      setShortlist((list) => (list.includes(slug) ? list.filter((s) => s !== slug) : [...list, slug]));
+    },
+    clear: () => setShortlist([]),
+  }), [shortlist]);
   const [cookieConsent, setCookieConsent] = useState(() => {
     if (typeof window === "undefined") return null;
     try { return window.localStorage.getItem(CONSENT_STORAGE_KEY); } catch { return null; }
@@ -919,7 +994,11 @@ export default function App() {
     setActivePage(k);
     if (k !== "profile") setSelectedCreator(null);
     setMenuOpen(false);
-    if (k === "contact") setEnquiryCreator(options.creatorName || "");
+    if (k === "contact") {
+      setEnquiryCreator(options.creatorName || "");
+      setEnquiryList(options.creatorNames || []);
+      setContactMode(options.mode || "default");
+    }
     if (!options.replace) {
       window.history.pushState({}, "", path);
     }
@@ -1072,7 +1151,8 @@ useEffect(() => {
     return () => { document.head.removeChild(s); };
   }, [creators]);
   return (
-    <div className="min-h-screen bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 transition-colors">
+    <ShortlistContext.Provider value={shortlistValue}>
+    <div className={cn("min-h-screen bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 transition-colors", shortlist.length > 0 && activePage !== "contact" && "has-shortlist")}>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
@@ -1097,7 +1177,12 @@ useEffect(() => {
           )}
           {activePage === "contact" && (
             <motion.section key="contact" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-              <Contact creatorName={enquiryCreator} />
+              <Contact
+                key={`${contactMode}-${enquiryCreator}-${enquiryList.join("|")}`}
+                creatorName={enquiryList.length ? listNames(enquiryList) : enquiryCreator}
+                creatorNames={enquiryList}
+                initialMode={contactMode}
+              />
             </motion.section>
           )}
           {activePage === "asiancy" && (
@@ -1128,6 +1213,7 @@ useEffect(() => {
       creator={selectedCreator}
       onBack={() => navigate("roster")}
       onEnquire={(creatorName) => navigate("contact", { creatorName })}
+      onJoin={() => navigate("contact", { mode: "talent" })}
     />
   </motion.section>
 )}
@@ -1138,7 +1224,10 @@ useEffect(() => {
           )}
         </AnimatePresence>
       </main>
-      <StickyMobileCta onNav={navigate} />
+      {activePage !== "contact" && (
+        <ShortlistBar creators={creators} onEnquire={(creatorNames) => navigate("contact", { creatorNames })} />
+      )}
+      {(!shortlist.length || activePage === "contact") && <StickyMobileCta onNav={navigate} />}
             <ScrollToTopButton elevated={cookieConsent == null} />
 
       {cookieConsent == null && (
@@ -1180,6 +1269,7 @@ useEffect(() => {
       )}
       <Footer onNav={navigate} />
     </div>
+    </ShortlistContext.Provider>
   );
 }
 
@@ -1364,7 +1454,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
     </header>
   );
 }
-function CreatorProfile({ creator, onBack, onEnquire }) {
+function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
   // Set document title for SEO/nice browser tab text
   useEffect(() => {
     const name = creator?.name;
@@ -1666,6 +1756,7 @@ function CreatorProfile({ creator, onBack, onEnquire }) {
             >
               {primaryCollabCta} <ArrowRight size={16} />
             </button>
+            <ShortlistButton creator={creator} className="shortlist-toggle--large" />
             {email && (
               <a
                 href={`mailto:${email}`}
@@ -1810,6 +1901,14 @@ function CreatorProfile({ creator, onBack, onEnquire }) {
           </div>
         </div>
       </div>
+      {onJoin && (
+        <div className="profile-join">
+          <p><strong>Are you a creator?</strong> Tell us about you and what you want to build next.</p>
+          <a href="/contact" onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onJoin(); }}>
+            Join the roster <ArrowRight size={16} />
+          </a>
+        </div>
+      )}
     </section>
   );
 }
@@ -2016,6 +2115,7 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
           creators with ambitious brands. We build culturally sharp campaigns that perform across
           the UK and Asia.
         </p>
+        <RosterReach />
         <h2 className="mt-8 max-w-3xl text-xl font-bold sm:text-2xl">
           Talent management for creators who have a story to tell.
         </h2>
@@ -2068,6 +2168,27 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
 
       <BrandPartnerships onNav={onNav} />
     </section>
+  );
+}
+
+// Headline numbers under the home intro, worked out from roster-stats.json (kept fresh by
+// scripts/refresh-followers.mjs), so they never need editing by hand.
+function RosterReach() {
+  const total = STARTER_CREATORS.reduce((sum, c) => sum + creatorReach(c), 0);
+  const stats = [
+    [`${(Math.floor(total / 1e5) / 10).toFixed(1)}M+`, "combined followers"],
+    [STARTER_CREATORS.length, "creators on the roster"],
+    ["UK ↔ Asia", "audiences we reach"],
+  ];
+  return (
+    <dl className="roster-reach" aria-label={`${shortFormat(total)}+ combined followers across ${STARTER_CREATORS.length} creators`}>
+      {stats.map(([value, label]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -2500,7 +2621,7 @@ function About({ onNav }) {
       </div>
       <WhereWeWork />
       <div className="about-final">
-        <p>For talent with somewhere to go.<br />For brands with something to say.</p>
+        <p>For creators who move culture.<br />For brands that want to move with it.</p>
         <button type="button" onClick={() => onNav?.("contact")}>Let's make it matter <ArrowRight size={18} /></button>
       </div>
       </div>
@@ -3128,7 +3249,7 @@ function CreatorCard({ p }) {
       {/* Meta panel */}
   <div className="p-4 sm:p-5">
   <div className="flex items-start justify-between gap-3">
-  <div /> {/* name now only appears on the media */}
+  <ShortlistButton creator={p} />
   <a
     href={`/creators/${creatorSlug(p)}`}
     onClick={(event) => {
@@ -3410,8 +3531,9 @@ function Terms() {
   );
 }
 // ======= CONTACT =======
-function Contact({ creatorName = "" }) {
-  const [mode, setMode] = useState("default");
+function Contact({ creatorName = "", creatorNames = [], initialMode = "default" }) {
+  const [mode, setMode] = useState(initialMode);
+  const isShortlist = creatorNames.length > 1;
   const [isSendingBrand, setIsSendingBrand] = useState(false);
   const [isSendingTalent, setIsSendingTalent] = useState(false);
   const [brandNotice, setBrandNotice] = useState("");
@@ -3643,7 +3765,7 @@ function Contact({ creatorName = "" }) {
             UK ↔ APAC · CREATOR CAMPAIGNS · TALENT MANAGEMENT
           </div>
           <h1 className="mt-4 text-5xl sm:text-7xl font-black uppercase leading-[0.92] tracking-tight text-neutral-900 dark:text-white whitespace-pre-line">
-            {mode === "talent" ? "WANT TO JOIN\nTHE ROSTER?" : creatorName ? `ENQUIRE ABOUT\n${creatorName}` : "LET’S BUILD\nSOMETHING"}
+            {mode === "talent" ? "WANT TO JOIN\nTHE ROSTER?" : isShortlist ? "ENQUIRE ABOUT\nYOUR SHORTLIST" : creatorName ? `ENQUIRE ABOUT\n${creatorName}` : "LET’S BUILD\nSOMETHING"}
           </h1>
           <p className="mt-5 max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-300">
             {mode === "talent"
@@ -3652,6 +3774,11 @@ function Contact({ creatorName = "" }) {
               ? "Creator campaigns shaped by strategy, culture, and creators voices."
               : "Campaigns, partnerships, and creative collaborations built to connect with your audience."}
           </p>
+          {isShortlist && mode !== "talent" && (
+            <p className="mt-3 max-w-2xl text-sm sm:text-base font-semibold text-neutral-800 dark:text-white">
+              {creatorNames.length} creators: {creatorName}
+            </p>
+          )}
           {EMAIL_HANDOFF && <p className="mt-4 text-sm text-neutral-500">This form prepares an email draft. You must send it from your email app; attach screenshots there.</p>}
           <div className="mt-8 flex flex-wrap gap-6 sm:gap-10 text-xl sm:text-2xl font-semibold uppercase tracking-[0.08em]" role="group" aria-label="Contact mode">
             <button
