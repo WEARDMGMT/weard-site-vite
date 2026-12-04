@@ -936,6 +936,9 @@ function ShortlistBar({ creators, onEnquire }) {
   );
 }
 
+// Creators temporarily hidden from the roster page and home spotlight (profile URLs still work).
+const HIDDEN_FROM_ROSTER = ["immi-faith"];
+
 export default function App() {
   const creators = STARTER_CREATORS;
   const [activePage, setActivePage] = useState(() => initialRoute(creators).page);
@@ -1193,7 +1196,7 @@ useEffect(() => {
           )}
           {activePage === "roster" && (
             <motion.section key="roster" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-              <Roster creators={creators} onNav={navigate} />
+              <Roster creators={creators.filter((c) => !HIDDEN_FROM_ROSTER.includes(creatorSlug(c)))} onNav={navigate} />
             </motion.section>
           )}
           {activePage === "contact" && (
@@ -2265,7 +2268,7 @@ function SpotlightCard({ creator, index }) {
 }
 
 function RosterSpotlight({ onExploreRoster }) {
-  const picks = SPOTLIGHT_SLUGS.map((slug) => STARTER_CREATORS.find((c) => creatorSlug(c) === slug)).filter(Boolean);
+  const picks = SPOTLIGHT_SLUGS.filter((slug) => !HIDDEN_FROM_ROSTER.includes(slug)).map((slug) => STARTER_CREATORS.find((c) => creatorSlug(c) === slug)).filter(Boolean);
   const totalReach = STARTER_CREATORS.reduce((sum, c) => sum + creatorReach(c), 0);
 
   return (
