@@ -162,11 +162,11 @@ const MEDIA = {
   creators: {
     Alissa: {
       hero: "/media/creators/Alissa/alissa-hero.jpg",
-      poster: "/media/creators/Alissa/alissa-poster.jpg",
-      video: "/media/creators/Alissa/alissa-hover.mp4",
+      poster: "/media/creators/Alissa/alissa-poster-v2.jpg",
+      video: "/media/creators/Alissa/alissa-hover-v2.mp4",
     },
     Sophia: {
-      hero:   "/media/creators/sophia/sophia-hero.jpg",   // main profile image
+      hero:   "/media/creators/sophia/sophia-hero-v3.jpg",   // main profile image
       poster: "/media/creators/sophia/sophia-poster-v2.jpg", // still frame before hover
       video:  "/media/creators/sophia/sophia-hover-v2.mp4",  // hover video (sunset clip, Nov 2026)
     },
@@ -179,32 +179,32 @@ const MEDIA = {
     OliveTreeFamily: {
       hero:   "/media/creators/theolivetreefamily/olivetreefamily-hero.jpg",
       poster: "/media/creators/theolivetreefamily/olivetreefamily-poster.jpg",
-      video:  "/media/creators/theolivetreefamily/olivetreefamily-hover.mp4",
+      video:  "/media/creators/theolivetreefamily/olivetreefamily-hover-v2.mp4",
     },
     VeryBritishKorean: {
       hero: "/media/creators/verybritishkorean/verybritishkorean-hero.jpg",
-      poster: "/media/creators/verybritishkorean/verybritishkorean-poster.jpg",
-      video: "/media/creators/verybritishkorean/verybritishkorean-hover.mp4",
+      poster: "/media/creators/verybritishkorean/verybritishkorean-poster-v2.jpg",
+      video: "/media/creators/verybritishkorean/verybritishkorean-hover-v2.mp4",
     },
     VeryBritishProblems: {
       hero: "/media/creators/verybritishproblems/verybritishproblems-hero.jpg",
-      poster: "/media/creators/verybritishproblems/verybritishproblems-poster.jpg",
-      video: "/media/creators/verybritishproblems/verybritishproblems-hover.mp4",
+      poster: "/media/creators/verybritishproblems/verybritishproblems-poster-v2.jpg",
+      video: "/media/creators/verybritishproblems/verybritishproblems-hover-v2.mp4",
     },
     Yen: {
       hero: "/media/creators/Yen/yen-poster.jpg",
-      poster: "/media/creators/Yen/yen-poster.jpg",
-      video: "/media/creators/Yen/yen-hover.mp4",
+      poster: "/media/creators/Yen/yen-poster-v2.jpg",
+      video: "/media/creators/Yen/yen-hover-v2.mp4",
     },
     Hungry: {
       hero: "/media/creators/Hungry/jenna-poster -hero.jpg",
-      poster: "/media/creators/Hungry/jenna-posted.jpg",
-      video: "/media/creators/Hungry/Jenna-hover.mp4",
+      poster: "/media/creators/Hungry/jenna-poster-v2.jpg",
+      video: "/media/creators/Hungry/jenna-hover-v2.mp4",
     },
     Immi: {
-      hero: "/media/creators/immi/immi-poster.jpg",
-      poster: "/media/creators/immi/immi-poster.jpg",
-      video: "/media/creators/immi/immi-hover.mp4",
+      hero: "/media/creators/immi/immi-poster-v2.jpg",
+      poster: "/media/creators/immi/immi-poster-v2.jpg",
+      video: "/media/creators/immi/immi-hover-v2.mp4",
     },
     Sarah: {
       hero: "/media/creators/sarah/sarah-photo.jpg",
@@ -218,8 +218,8 @@ const MEDIA = {
     },
     JNO: {
       hero: "/media/creators/JNO/JNO-poster-hero.jpg",
-      poster: "/media/creators/JNO/JNO-poster.jpg",
-      video: "/media/creators/JNO/JNO-hover.mp4.mp4",
+      poster: "/media/creators/JNO/jno-poster-v2.jpg",
+      video: "/media/creators/JNO/jno-hover-v2.mp4",
     },
   },
 };
