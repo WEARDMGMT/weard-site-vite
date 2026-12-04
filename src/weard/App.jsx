@@ -207,8 +207,8 @@ const MEDIA = {
       video: "/media/creators/immi/immi-hover.mp4",
     },
     Sarah: {
-      hero: "/media/creators/sarah/sarah-poster.jpg",
-      poster: "/media/creators/sarah/sarah-poster.jpg",
+      hero: "/media/creators/sarah/sarah-photo.jpg",
+      poster: "/media/creators/sarah/sarah-photo.jpg",
       video: "/media/creators/sarah/sarah-hover.mp4",
     },
     Skeat: {
