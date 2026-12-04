@@ -220,6 +220,7 @@ const BRAND_LOGOS = [
   { src: "/media/logos/beautyplus.png", alt: "BeautyPlus" },
   { src: "/media/logos/bella-barnett.png", alt: "Bella Barnett" },
   { src: "/media/logos/haruharu-wonder.svg", alt: "haruharu wonder" },
+  { src: "/media/logos/heypolo.png", alt: "HeyPolo" },
   { src: "/media/logos/disney.png", alt: "Disney" },
   { src: "/media/logos/iamgia.svg", alt: "I.AM.GIA" },
   { src: "/media/logos/mediheal.png", alt: "Mediheal" },
@@ -299,6 +300,10 @@ const HERO_VIDEOS = [
   "/assets/videos/video-38.jenna.mp4",
   "/assets/videos/video-39.sophia.mp4",
   "/assets/videos/video-40.josefine.mp4",
+  "/assets/videos/video-41.olivetree.mp4",
+  "/assets/videos/video-42.olivetree.mp4",
+  "/assets/videos/video-43.olivetree.mp4",
+  "/assets/videos/video-44.jno.mp4",
 ];
 const HERO_LANES = [
   { seed: 0, speed: 54, pulse: 0.18 },
