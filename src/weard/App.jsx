@@ -206,6 +206,16 @@ const MEDIA = {
       poster: "/media/creators/immi/immi-poster.jpg",
       video: "/media/creators/immi/immi-hover.mp4",
     },
+    Sarah: {
+      hero: "/media/creators/sarah/sarah-poster.jpg",
+      poster: "/media/creators/sarah/sarah-poster.jpg",
+      video: "/media/creators/sarah/sarah-hover.mp4",
+    },
+    Skeat: {
+      hero: "/media/creators/skeat/skeat-poster.jpg",
+      poster: "/media/creators/skeat/skeat-poster.jpg",
+      video: "/media/creators/skeat/skeat-hover.mp4",
+    },
     JNO: {
       hero: "/media/creators/JNO/JNO-poster-hero.jpg",
       poster: "/media/creators/JNO/JNO-poster.jpg",
@@ -321,6 +331,8 @@ const CREATOR_ALIASES = {
     "Bakhamnoi",
   ],
   "immi-faith": ["immifaith", "imogenfaith__", "Imogen Faith", "Imogen Faith Reid", "Immi"],
+  "sarah-trigg": ["sarahtrigg96", "Sarah Trigg", "Sarah | Cardiff Mum Life"],
+  "skeatcardiff": ["skeatcardiff", "Sarah & Kieran Eats Cardiff", "SKEAT Cardiff"],
   "the-olive-tree-family": ["theolivetreefamily", "W Ken | Lynsay | Chung Family", "TheOliveTreeFamily"],
 };
 
@@ -616,6 +628,54 @@ video: MEDIA.creators.OliveTreeFamily.video,
   recent_campaigns: [
     { brand: "Fairy", platforms: "Facebook + Instagram", campaign_type: "Comedy native ad", result: "High share rate with UK households", year: "2025" },
     { brand: "Surfshark", platforms: "TikTok + Instagram", campaign_type: "Integrated sponsor skit", result: "Strong sponsor recall in comments", year: "2024" },
+  ],
+},
+{
+  name: "Sarah & Kieran Eats Cardiff",
+  slug: "skeatcardiff",
+  rosterName: "Sarah & Kieran",
+  rosterHandle: "skeatcardiff",
+  category: "Family",
+  instagram: "https://www.instagram.com/skeatcardiff/",
+  tiktok: "https://www.tiktok.com/@sarahtrigg96",
+  email: "skeats@weardmgmt.com",
+  location: "UK",
+  profile_image: MEDIA.creators.Skeat.hero,
+  photo: MEDIA.creators.Skeat.poster,
+  video: MEDIA.creators.Skeat.video,
+  tags: ["Family", "Food", "Lifestyle", "Pets"],
+  bio: "Sarah and Kieran are the Cardiff couple behind Sarah & Kieran Eats Cardiff, sharing the best family-friendly places, days out, staycations and food spots across South Wales. New parents with their little one and a dachshund in tow, they show what a great day out really looks like for a young family, from Sunday roasts and brunch to pumpkin patches and Christmas light trails. Brands get a warm, trusted local audience of families and foodies who come to them for where to go next.",
+  seoDescription: "Sarah & Kieran Eats Cardiff (@skeatcardiff), Cardiff family, food and lifestyle creators represented by WEARD Management for family days out, hospitality, food and pet campaigns across South Wales.",
+  top_audience: ["United Kingdom"],
+  recent_campaigns: [
+    { brand: "Family days out & attractions", category: "Ideal partnership category", year: "2026" },
+    { brand: "Restaurants & hospitality", category: "Ideal partnership category", year: "2026" },
+    { brand: "Baby & parenting brands", category: "Ideal partnership category", year: "2026" },
+    { brand: "Pet brands & services", category: "Ideal partnership category", year: "2026" },
+  ],
+},
+{
+  name: "Sarah Trigg",
+  slug: "sarah-trigg",
+  rosterName: "Sarah",
+  rosterHandle: "sarahtrigg96",
+  category: "Lifestyle",
+  instagram: "https://www.instagram.com/skeatcardiff/",
+  tiktok: "https://www.tiktok.com/@sarahtrigg96",
+  email: "skeats@weardmgmt.com",
+  location: "UK",
+  profile_image: MEDIA.creators.Sarah.hero,
+  photo: MEDIA.creators.Sarah.poster,
+  video: MEDIA.creators.Sarah.video,
+  tags: ["Lifestyle", "Family", "Food", "Pets"],
+  bio: "Sarah is a Cardiff foodie and new mum sharing family life, days out and the best places to eat across South Wales, with 26K followers and more than 600K likes on TikTok. From toddler-friendly trips and cosy days at home with their dachshund to new restaurant openings and dessert spots, her content feels honest and relatable. That makes her a natural fit for family, food, hospitality, pet and lifestyle brands looking to reach young parents.",
+  seoDescription: "Sarah Trigg (@sarahtrigg96), Cardiff mum, foodie and lifestyle creator represented by WEARD Management for family, food, hospitality and pet campaigns.",
+  top_audience: ["United Kingdom"],
+  recent_campaigns: [
+    { brand: "Baby & parenting brands", category: "Ideal partnership category", year: "2026" },
+    { brand: "Food & drink", category: "Ideal partnership category", year: "2026" },
+    { brand: "Family days out & attractions", category: "Ideal partnership category", year: "2026" },
+    { brand: "Pet brands & services", category: "Ideal partnership category", year: "2026" },
   ],
 },
 ];
@@ -1574,7 +1634,9 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
             ? "Jenna"
             : name === "JNO PWNR"
               ? "JNO"
-              : name.split(" ")[0];
+              : name === "Sarah & Kieran Eats Cardiff"
+                ? "Sarah & Kieran"
+                : name.split(" ")[0];
   const whyBrandsCollabCopy = {
     "Sophia Pricey": [
       "A sunny, half-British half-Thai voice that celebrates the joy of growing up between two worlds, giving brands a heartfelt place in stories of heritage, family and belonging.",
@@ -1607,6 +1669,18 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
       "Screen credibility as the lead in Hulu's Good American Family, a rare mix of screen actress and creator in one partner.",
       "Intimate, low-key formats (mukbangs, ASMR, get-ready-with-me, what's in my bag) that make product moments feel personal rather than scripted.",
       "Strong fit for film, TV and streaming launches, beauty, makeup, food and lifestyle brands.",
+    ],
+    "Sarah & Kieran": [
+      "Trusted local guide to family days out, food spots and staycations across Cardiff and South Wales.",
+      "A real young family on camera, new parents with their little one and a dachshund, so family, baby and pet brands fit naturally.",
+      "Instagram reels that regularly reach far beyond their following, with some passing a million views.",
+      "Strong fit for attractions, restaurants and hospitality, baby and parenting, pet and lifestyle brands.",
+    ],
+    Sarah: [
+      "Relatable Cardiff mum and foodie voice, 26K TikTok followers and 600K+ likes.",
+      "Everyday family life with a toddler and a dachshund, making parenting, baby and pet products feel genuine on screen.",
+      "Food and dessert content with proven reach, her Urban Chocolatier video passed 750K views.",
+      "Ideal for baby and parenting, food and drink, family attractions, pet and lifestyle brands.",
     ],
     JNO: [
       "Trusted money voice - real credibility on value and spending, the hardest kind of influence to fake.",
