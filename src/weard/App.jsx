@@ -212,8 +212,8 @@ const MEDIA = {
       video: "/media/creators/sarah/sarah-hover.mp4",
     },
     Skeat: {
-      hero: "/media/creators/skeat/skeat-poster.jpg",
-      poster: "/media/creators/skeat/skeat-poster.jpg",
+      hero: "/media/creators/skeat/skeat-photo.jpg",
+      poster: "/media/creators/skeat/skeat-photo.jpg",
       video: "/media/creators/skeat/skeat-hover.mp4",
     },
     JNO: {
@@ -647,6 +647,13 @@ video: MEDIA.creators.OliveTreeFamily.video,
   bio: "Sarah and Kieran are the Cardiff couple behind Sarah & Kieran Eats Cardiff, sharing the best family-friendly places, days out, staycations and food spots across South Wales. New parents with their little one and a dachshund in tow, they show what a great day out really looks like for a young family, from Sunday roasts and brunch to pumpkin patches and Christmas light trails. Brands get a warm, trusted local audience of families and foodies who come to them for where to go next.",
   seoDescription: "Sarah & Kieran Eats Cardiff (@skeatcardiff), Cardiff family, food and lifestyle creators represented by WEARD Management for family days out, hospitality, food and pet campaigns across South Wales.",
   top_audience: ["United Kingdom"],
+  audience_insights: {
+    top_location: { name: "UK", pct: 97.6 },
+    gender_split: { female: 70, male: 30 },
+    top_city: "Cardiff",
+    age_range: "25-44",
+    top_countries: [{ name: "United Kingdom", pct: 97.6 }],
+  },
   recent_campaigns: [
     { brand: "Family days out & attractions", category: "Ideal partnership category", year: "2026" },
     { brand: "Restaurants & hospitality", category: "Ideal partnership category", year: "2026" },
@@ -997,7 +1004,7 @@ function ShortlistBar({ creators, onEnquire }) {
 }
 
 // Creators temporarily hidden from the roster page and home spotlight (profile URLs still work).
-const HIDDEN_FROM_ROSTER = ["immi-faith"];
+const HIDDEN_FROM_ROSTER = [];
 
 export default function App() {
   const creators = STARTER_CREATORS;
@@ -1671,13 +1678,13 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
       "Strong fit for film, TV and streaming launches, beauty, makeup, food and lifestyle brands.",
     ],
     "Sarah & Kieran": [
-      "Trusted local guide to family days out, food spots and staycations across Cardiff and South Wales.",
       "A real young family on camera, new parents with their little one and a dachshund, so family, baby and pet brands fit naturally.",
-      "Instagram reels that regularly reach far beyond their following, with some passing a million views.",
+      "Highly local audience, 97.6% UK with Cardiff, Newport and Bridgend as the top cities, ideal for driving real visits across South Wales.",
+      "Prime family-spending demographic, 65% aged 25 to 44 and 70% women, with reels that have passed a million views.",
       "Strong fit for attractions, restaurants and hospitality, baby and parenting, pet and lifestyle brands.",
     ],
     Sarah: [
-      "Relatable Cardiff mum and foodie voice, 26K TikTok followers and 600K+ likes.",
+      "Relatable Cardiff mum and foodie voice, 26K TikTok followers and 600K+ likes, with 78% of her viewers women.",
       "Everyday family life with a toddler and a dachshund, making parenting, baby and pet products feel genuine on screen.",
       "Food and dessert content with proven reach, her Urban Chocolatier video passed 750K views.",
       "Ideal for baby and parenting, food and drink, family attractions, pet and lifestyle brands.",
