@@ -2065,7 +2065,6 @@ function Asiancy({ onNav, lang = "en", onLang }) {
       <div className="asiancy-noise" aria-hidden="true" />
       <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
       <div className="asiancy-orb asiancy-orb--two" aria-hidden="true" />
-      <img className="asiancy-dragon-mark" src="/media/WEARD SEOCONDARY LOGO/ChatGPT Image Sep 12, 2026, 06_54_23 PM.png" alt="" aria-hidden="true" />
       <div className="asiancy-shell" lang={(ASIANCY_LANGS.find((l) => l.code === lang) || ASIANCY_LANGS[0]).htmlLang}>
         <nav className="asiancy-langs" aria-label={t.languageLabel}>
           <span aria-hidden="true">文 A</span>
@@ -2637,7 +2636,7 @@ function About({ onNav }) {
         </div>
 
         <div className="about-pillars-intro">
-          <img className="about-dragon-mark" src="/media/WEARD SEOCONDARY LOGO/ChatGPT Image Sep 12, 2026, 06_54_23 PM.png" alt="" aria-hidden="true" />
+          <img className="about-dragon-nod" src="/media/dragon-mark.png" alt="" aria-hidden="true" loading="lazy" />
           <p className="about-label">Our pillars</p>
           <div>
             <h2>We. Are. Different.</h2>
@@ -4271,7 +4270,6 @@ function Footer({ onNav }) {
     <footer className="border-t border-neutral-200 dark:border-neutral-800">
       <div className="max-w-7xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-6 items-start">
         <div>
-          <img className="footer-dragon-mark" src="/media/WEARD SEOCONDARY LOGO/ChatGPT Image Sep 12, 2026, 06_54_23 PM.png" alt="WEARD dragon mark" />
           <div className={cn("inline-block font-black tracking-widest", TEXT_GRAD)}>WEARD</div>
           <div className="text-xs uppercase tracking-[0.25em] text-neutral-500">Management</div>
         </div>

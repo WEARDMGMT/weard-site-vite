@@ -146,7 +146,6 @@ body.weard-loading {
   background: linear-gradient(180deg, rgba(5, 5, 5, 0.25), #050505 92%);
   pointer-events: none;
 }
-.asiancy-dragon-mark { position: absolute; z-index: 1; top: 5rem; right: -8rem; width: min(54vw, 720px); opacity: .12; filter: grayscale(1) invert(1) contrast(1.25); mix-blend-mode: screen; transform: rotate(-7deg); pointer-events: none; }
 
 .asiancy-noise { position: absolute; inset: 0; opacity: .12; background: repeating-linear-gradient(115deg, transparent 0 8px, rgba(255,255,255,.025) 9px); }
 .asiancy-shell { position: relative; z-index: 2; width: min(1180px, calc(100% - 32px)); margin: auto; padding: clamp(5rem, 10vw, 9rem) 0 6rem; }
@@ -243,8 +242,11 @@ body.weard-loading {
 .about-manifesto > div { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
 .about-manifesto > div p { color: rgba(255,255,255,.64); line-height: 1.75; }
 .about-pillars-intro, .about-approach { position: relative; display: grid; grid-template-columns: minmax(130px,.5fr) 1.5fr; gap: 3rem; padding: clamp(4rem,8vw,7rem) 0; border-block: 1px solid rgba(255,255,255,.18); }
-.about-dragon-mark { position: absolute; right: -18%; top: 50%; width: min(66vw, 820px); opacity: .1; filter: grayscale(1) invert(1) contrast(1.35); mix-blend-mode: screen; transform: translateY(-50%) rotate(-8deg); pointer-events: none; }
-.about-pillars-intro > *:not(.about-dragon-mark) { position: relative; z-index: 1; }
+/* The dragon mark appears once, small, as a quiet nod. */
+.about-dragon-nod { display: block; grid-column: 1; grid-row: 1; align-self: end; width: 92px; height: auto; opacity: .4; filter: grayscale(1) invert(1); mix-blend-mode: screen; pointer-events: none; }
+.about-pillars-intro > .about-label { grid-column: 1; grid-row: 1; align-self: start; }
+.about-pillars-intro > div { grid-column: 2; grid-row: 1; }
+.about-pillars-intro > *:not(.about-dragon-nod) { position: relative; z-index: 1; }
 .about-pillars-intro > div, .about-approach > div { max-width: 800px; }
 .about-pillars-intro h2, .about-approach h2 { font-size: clamp(2.8rem,6vw,5.8rem); font-weight: 950; line-height: .9; letter-spacing: -.055em; text-transform: uppercase; }
 .about-pillars-intro p, .about-approach p { max-width: 690px; margin-top: 1.25rem; color: rgba(255,255,255,.66); font-size: 1rem; line-height: 1.75; }
@@ -283,6 +285,8 @@ body.weard-loading {
   .about-manifesto { grid-template-columns: 1fr; padding: 4rem 0; }
   .about-manifesto > div { grid-column: 1; grid-template-columns: 1fr; }
   .about-pillars-intro, .about-approach, .about-pillar { grid-template-columns: 1fr; gap: 1.5rem; }
+  .about-pillars-intro > .about-label, .about-pillars-intro > div, .about-dragon-nod { grid-column: auto; grid-row: auto; }
+  .about-dragon-nod { order: 3; width: 76px; }
   .about-pillars-intro h2, .about-approach h2 { font-size: clamp(2.6rem,13vw,4.2rem); }
   .about-pillar h3 { font-size: clamp(2.2rem,11vw,3.5rem); }
   .about-capabilities span:nth-child(n) { padding-inline: 0; }
@@ -789,8 +793,6 @@ body.weard-loading {
   .brand-proof__logo-card:nth-child(4) { border-top: 1px solid rgba(0,0,0,.16); }
 }
 
-.footer-dragon-mark { width: 104px; height: 46px; object-fit: contain; object-position: left center; filter: grayscale(1); mix-blend-mode: multiply; opacity: .66; margin-bottom: .45rem; }
-.dark .footer-dragon-mark { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
 
 .weard-logo-carousel {
   position: relative;
