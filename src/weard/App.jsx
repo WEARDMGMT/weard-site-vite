@@ -162,7 +162,7 @@ const MEDIA = {
   creators: {
     Alissa: {
       hero: "/media/creators/Alissa/alissa-hero.jpg",
-      poster: "/media/creators/Alissa/alissa-poster-v2.jpg",
+      poster: "/media/creators/Alissa/alissa-poster-v3.jpg",
       video: "/media/creators/Alissa/alissa-hover-v2.mp4",
     },
     Sophia: {
