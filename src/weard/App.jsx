@@ -825,6 +825,10 @@ const PAGE_PATHS = {
   asiancy: "/asiancy",
 };
 
+// Address printed in the business-card QR code. It shows the home page but keeps its own
+// address, so card scans can be counted separately in site analytics.
+const CARD_PATHS = new Set(["/card"]);
+
 const RETIRED_SEO_PATHS = new Set([
   "/influencer-marketing-agency",
   "/apac-influencer-marketing",
@@ -942,6 +946,7 @@ const initialRoute = (creators) => {
     const creator = creators.find((c) => c?.name && creatorSlug(c) === slug);
     if (creator) return { page: "profile", creator };
   }
+  if (CARD_PATHS.has(normalized)) return { page: "home", creator: null };
   if (RETIRED_SEO_PATHS.has(normalized)) return { page: "asiancy", creator: null };
   if (asiancyLangFromPath(normalized)) return { page: "asiancy", creator: null };
   const match = Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
@@ -1055,6 +1060,11 @@ export default function App() {
         setActivePage("profile");
         return;
       }
+    }
+    if (CARD_PATHS.has(normalized)) {
+      setSelectedCreator(null);
+      setActivePage("home");
+      return;
     }
     if (RETIRED_SEO_PATHS.has(normalized)) {
       window.history.replaceState({}, "", PAGE_PATHS.asiancy);
