@@ -2167,11 +2167,28 @@ function Asiancy({ onNav, lang = "en", onLang }) {
           <div>{t.ticker.map((item, i) => <React.Fragment key={item}>{i > 0 && <i>✦</i>}<span>{item}</span></React.Fragment>)}</div>
         </div>
 
+        {t.whoLine && <p className="asiancy-who">{t.whoLine}</p>}
+
         <div className="asiancy-statement">
           <p className="asiancy-section-label">{t.statementLabel}</p>
           <h2>{t.statementTitle[0]}<em>{t.statementTitle[1]}</em></h2>
           <p>{t.statementBody}</p>
         </div>
+
+        {t.ukLaunch && (
+          <section className="asiancy-deliverables asiancy-launch" aria-labelledby="asiancy-launch-title">
+            <div>
+              <p className="asiancy-section-label">{t.ukLaunch.label}</p>
+              <h2 id="asiancy-launch-title">{t.ukLaunch.title[0]}<br />{t.ukLaunch.title[1]}</h2>
+            </div>
+            <div>
+              <p className="asiancy-deliverables__intro">{t.ukLaunch.answer}</p>
+              <ol>
+                {t.ukLaunch.steps.map(([title, body]) => <li key={title}><strong>{title}</strong><span>{body}</span></li>)}
+              </ol>
+            </div>
+          </section>
+        )}
 
         <div className="asiancy-services">
           {services.map(([number, title, body], index) => (
@@ -2241,6 +2258,19 @@ function Asiancy({ onNav, lang = "en", onLang }) {
             ))}
           </div>
         </div>
+
+        {t.faq && (
+          <section className="asiancy-faq" aria-labelledby="asiancy-faq-title">
+            <p className="asiancy-section-label">{t.faqLabel}</p>
+            <h2 id="asiancy-faq-title">{t.faqTitle}</h2>
+            {t.faq.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </section>
+        )}
 
         <div className="asiancy-proof">
           {t.proof.map((line) => <p key={line}>{line}</p>)}

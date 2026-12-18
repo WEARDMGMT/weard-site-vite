@@ -150,11 +150,14 @@ for (const l of ASIANCY_LANGS) {
   const url = `${origin}${l.path}`;
   const switcher = `<p>${ASIANCY_LANGS.map((o) => `<a href="${o.path}" hreflang="${o.htmlLang}" lang="${o.htmlLang}">${escapeHtml(o.label)}</a>`).join(" · ")}</p>`;
   const inner = `${switcher}<h1>Asiancy</h1><p>${escapeHtml(t.kicker)}</p><h2>${escapeHtml(t.introLines.join(" "))}</h2><p>${escapeHtml(t.introCopy)}</p>`
+    + (t.whoLine ? `<p>${escapeHtml(t.whoLine)}</p>` : "")
+    + (t.ukLaunch ? `<h2>${escapeHtml(t.ukLaunch.title.join(" "))}</h2><p>${escapeHtml(t.ukLaunch.answer)}</p><ol>${t.ukLaunch.steps.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join("")}</ol>` : "")
     + `<h2>${escapeHtml(t.statementTitle.join(""))}</h2><p>${escapeHtml(t.statementBody)}</p>`
     + `<ul>${t.services.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join("")}</ul>`
     + `<h2>${escapeHtml(t.campaignsTitle.join(" "))}</h2><p>${escapeHtml(t.campaignsIntro)}</p><ul>${t.campaignServices.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
     + `<h2>${escapeHtml(t.teamTitle.join(" "))}</h2><p>${escapeHtml(t.teamIntro)}</p>`
     + `<h2>${escapeHtml(t.playbookTitle.join(" "))}</h2><ol>${t.steps.map(([, title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join("")}</ol>`
+    + (t.faq ? `<h2>${escapeHtml(t.faqTitle)}</h2>${t.faq.map(([q, a]) => `<h3>${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p>`).join("")}` : "")
     + `<p><a href="/contact">${escapeHtml(t.ctaButton)}</a></p>`;
   const html = template
     .replace(/<html lang="[^"]*">/, `<html lang="${l.htmlLang}">`)
@@ -167,11 +170,15 @@ for (const l of ASIANCY_LANGS) {
     .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*("\s*\/?>)/, `$1${escapeHtml(t.metaTitle)}$2`)
     .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*("\s*\/?>)/s, `$1${escapeHtml(t.metaDescription)}$2`)
     .replace('<div id="root"></div>', fallback(inner));
-  await write(join("dist", `${l.path.slice(1)}.html`), html);
+  // FAQ structured data (English page only, where the FAQ exists) so search and AI tools can quote it.
+  const faqLd = t.faq ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: t.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }).replaceAll("<", "\\u003c")}</script>\n  ` : "";
+  await write(join("dist", `${l.path.slice(1)}.html`), faqLd ? html.replace("</head>", `${faqLd}</head>`) : html);
 }
 
-// Sitemap: same URLs as public/sitemap.xml, plus <lastmod> so Google knows when to re-crawl.
-const sitemap = await readFile("dist/sitemap.xml", "utf8");
-const languageUrls = ASIANCY_LANGS.filter((l) => l.code !== "en")
-  .map((l) => `  <url>\n    <loc>${origin}${l.path}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`).join("");
-await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${languageUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
+// Sitemap: the main pages from public/sitemap.xml, then one URL per creator in creator-share.json
+// (so a new creator is listed automatically), then the Asiancy language pages, all with <lastmod>.
+const sitemapUrl = (path, freq, priority) => `  <url>\n    <loc>${origin}${path}</loc>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
+const sitemap = (await readFile("dist/sitemap.xml", "utf8")).replace(/[ \t]*<url>\s*<loc>[^<]*\/creators\/[^<]*<\/loc>[\s\S]*?<\/url>\n?/g, "");
+const creatorUrls = share.map((c) => sitemapUrl(`/creators/${c.slug}`, "monthly", "0.6")).join("");
+const languageUrls = ASIANCY_LANGS.filter((l) => l.code !== "en").map((l) => sitemapUrl(l.path, "monthly", "0.7")).join("");
+await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${creatorUrls}${languageUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));

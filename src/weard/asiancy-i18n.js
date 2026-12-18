@@ -20,9 +20,32 @@ export const asiancyLangFromPath = (path) => {
 
 export const ASIANCY_COPY = {
   en: {
-    metaTitle: "Asiancy by WEARD | Talent. Culture. Markets.",
-    metaDescription: "Asiancy is WEARD’s UK–Asia market capability, connecting APAC brands, British audiences, and Asian diaspora communities through culture-first influencer marketing.",
+    metaTitle: "Asiancy by WEARD | Launch Your Asian Brand in the UK with Creators",
+    metaDescription: "Asiancy is WEARD Management’s UK–Asia service: creator and influencer campaigns that help Chinese, Hong Kong, Japanese, Korean and Thai brands launch and grow in the UK.",
     languageLabel: "Language",
+    // English only for now: the translated pages skip these sections until they are translated.
+    whoLine: "Asiancy is the UK–Asia service of WEARD Management, a London creator talent agency (WEARD Management Limited, weardmgmt.com).",
+    ukLaunch: {
+      label: "Launching an Asian brand in the UK",
+      title: ["How to launch an Asian brand", "in the UK with creators."],
+      answer: "The quickest way for a Chinese, Hong Kong, Japanese, Korean or Thai brand to build trust in the UK is through British creators whose audiences already buy in your category. Asiancy plans and runs that launch end to end: we choose the first audience, cast UK creators (including British-Asian creators who speak to the diaspora), brief them in your brand’s voice, and report on what drives sales so you can scale what works.",
+      steps: [
+        ["Pick the first audience", "Decide whether you are speaking first to mainstream UK shoppers, to Asian diaspora communities in Britain, or both. Each responds to different creators and different messages."],
+        ["Translate the story, not just the words", "Keep what makes the brand special at home, and explain it in UK terms: price points, occasions, and the comparisons British shoppers actually make."],
+        ["Cast the right UK creators", "A mix of mainstream and British-Asian creators in your category, chosen on audience location and engagement, not follower count alone."],
+        ["Follow UK advertising rules", "Paid creator posts in the UK must be clearly labelled as ads under ASA and CMA guidance. We handle disclosure, contracts and usage rights for you."],
+        ["Measure, then scale", "Track views, clicks, codes and sales by creator, then put more budget behind the creators and formats that move product."],
+      ],
+    },
+    faqLabel: "Questions brands ask",
+    faqTitle: "Asiancy FAQ",
+    faq: [
+      ["What is Asiancy?", "Asiancy is WEARD Management’s UK–Asia service. It helps Asian brands launch and grow in the UK through creator and influencer marketing, and helps UK brands reach audiences in Hong Kong, mainland China, Thailand and wider APAC."],
+      ["How do Asian brands launch in the UK with influencers?", "Start with one clear UK audience, explain the brand in terms British shoppers recognise, and work with UK creators whose followers are in that audience. Label paid posts as ads, track results by creator, and scale what sells. Asiancy runs each of these steps for you."],
+      ["Which UK creators do you work with?", "WEARD represents UK creators across food, family, lifestyle, finance and comedy, including British-Asian creators such as Very British Korean and The Olive Tree Family. We also find and book creators outside our roster when a brief needs them."],
+      ["Do you help UK brands go into Asia too?", "Yes. Asiancy also helps UK brands reach audiences in Hong Kong, mainland China, Thailand and wider APAC, with creators and cultural insight from each market."],
+      ["How do we get started?", "Send us a short brief through the contact page or at info@weardmgmt.com: your brand, your products, the UK audience you want to reach and your timing. We will come back with a plan and a creator shortlist."],
+    ],
     kicker: "Talent. Culture. Markets.",
     introLines: ["UK ↔ Asia.", "Culture travels both ways."],
     introCopy: "We connect UK and Asian culture: helping APAC brands reach UK audiences, UK brands move into Hong Kong, China, Thailand and wider APAC, and both speak meaningfully to Asian diaspora audiences in Britain.",
