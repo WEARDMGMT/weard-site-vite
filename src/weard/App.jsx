@@ -2342,7 +2342,7 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
           the UK and Asia.
         </p>
         <RosterReach />
-        <h2 className="mt-8 max-w-3xl text-xl font-bold sm:text-2xl">
+        <h2 className="home-lede mt-8 max-w-3xl text-xl font-bold sm:text-2xl">
           Talent management for creators who have a story to tell.
         </h2>
         <div className="mt-6 grid w-full max-w-5xl gap-4 text-left sm:gap-5">
