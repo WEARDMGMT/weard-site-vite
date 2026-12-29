@@ -1210,4 +1210,4 @@ html:lang(zh) .weare-line { font-size: clamp(2rem, 6.6vw, 5rem) !important; line
 html:lang(zh) .about-hero h1 { font-size: clamp(2.8rem, 9vw, 7.8rem); }
 html:lang(zh) .hero-tagline { letter-spacing: .12em !important; text-wrap: balance; }
 html:lang(zh) .asiancy-wordmark { line-height: .82 !important; letter-spacing: -.075em !important; }
-html:lang(zh) #asiancy-launch-title { font-size: clamp(2rem, 3.8vw, 3.1rem); }
+html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 3.5vw, 2.9rem); }
