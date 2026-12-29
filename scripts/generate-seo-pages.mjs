@@ -48,7 +48,7 @@ const creatorHtml = (c) => {
   const reach = [
     s.instagram_followers && `<li><a href="https://www.instagram.com/${c.instagram}/" rel="noopener">Instagram</a>: ${compact(s.instagram_followers)} followers</li>`,
     s.tiktok_followers && `<li><a href="https://www.tiktok.com/@${c.tiktok}" rel="noopener">TikTok</a>: ${compact(s.tiktok_followers)} followers</li>`,
-    s.youtube_subscribers && `<li>YouTube: ${compact(s.youtube_subscribers)} subscribers</li>`,
+    s.youtube_subscribers && `<li>${c.youtube ? `<a href="${c.youtube}" rel="noopener">YouTube</a>` : "YouTube"}: ${compact(s.youtube_subscribers)} subscribers</li>`,
   ].filter(Boolean).join("");
   return `<article><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(c.category)} creator (${escapeHtml(c.handle)}), represented by WEARD Management.</p>`
     + `<p>${escapeHtml(bioFor(c.name) || c.summary)}</p>${reach ? `<ul>${reach}</ul>` : ""}`
@@ -59,8 +59,10 @@ const creatorHtml = (c) => {
 const creatorJsonLd = (c) => {
   const s = stats[c.slug] || {};
   const url = `${origin}/creators/${c.slug}`;
-  const sameAs = [c.instagram && `https://www.instagram.com/${c.instagram}/`, c.tiktok && `https://www.tiktok.com/@${c.tiktok}`].filter(Boolean);
-  const counter = (platform, count) => count && { "@type": "InteractionCounter", interactionType: "https://schema.org/FollowAction", userInteractionCount: count, description: `${platform} followers` };
+  const sameAs = [c.instagram && `https://www.instagram.com/${c.instagram}/`, c.tiktok && `https://www.tiktok.com/@${c.tiktok}`, c.youtube, c.facebook].filter(Boolean);
+  // Couples and families are an Organization; entityName is the person behind a brand-style account name.
+  const isPerson = c.entityType !== "Organization";
+  const counter = (platform, count, label = "followers") => count && { "@type": "InteractionCounter", interactionType: "https://schema.org/FollowAction", userInteractionCount: count, description: `${platform} ${label}` };
   const data = {
     "@context": "https://schema.org",
     "@graph": [
@@ -72,17 +74,16 @@ const creatorJsonLd = (c) => {
         dateModified: lastUpdated,
         isPartOf: { "@id": `${origin}/#website` },
         mainEntity: {
-          "@type": "Person",
-          "@id": `${url}#person`,
-          name: c.name,
-          alternateName: c.handle,
+          "@type": isPerson ? "Person" : "Organization",
+          "@id": `${url}#${isPerson ? "person" : "organization"}`,
+          name: c.entityName || c.name,
+          alternateName: c.entityName ? [c.name, c.handle] : c.handle,
           description: bioFor(c.name) || c.summary,
           image: `${origin}${c.image}`,
-          jobTitle: `${c.category} creator`,
+          ...(isPerson ? { jobTitle: `${c.category} creator`, memberOf: { "@id": `${origin}/#organization` } } : {}),
           url,
           sameAs,
-          memberOf: { "@id": `${origin}/#organization` },
-          agentInteractionStatistic: [counter("Instagram", s.instagram_followers), counter("TikTok", s.tiktok_followers)].filter(Boolean),
+          agentInteractionStatistic: [counter("Instagram", s.instagram_followers), counter("TikTok", s.tiktok_followers), counter("YouTube", s.youtube_subscribers, "subscribers"), counter("Facebook", s.facebook_followers)].filter(Boolean),
         },
       },
       {
@@ -97,6 +98,24 @@ const creatorJsonLd = (c) => {
   };
   return `<script type="application/ld+json">${JSON.stringify(data).replaceAll("<", "\\u003c")}</script>`;
 };
+const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replaceAll("<", "\\u003c")}</script>`;
+// Page type for About and Contact, and the full creator list for the roster.
+const pageJsonLd = (path, title) => {
+  const url = `${origin}/${path}`;
+  const type = { about: "AboutPage", contact: "ContactPage", roster: "CollectionPage" }[path];
+  if (!type) return "";
+  return jsonLd({
+    "@type": type,
+    "@id": `${url}#page`,
+    url,
+    name: title,
+    inLanguage: "en-GB",
+    dateModified: lastUpdated,
+    isPartOf: { "@id": `${origin}/#website` },
+    about: { "@id": `${origin}/#organization` },
+    ...(path === "roster" ? { mainEntity: { "@type": "ItemList", numberOfItems: share.length, itemListElement: share.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: `${origin}/creators/${c.slug}`, name: c.name })) } } : {}),
+  });
+};
 const fallback = (inner) => `<div id="root"><div class="seo-fallback">${navHtml}<main>${inner}</main>${footerHtml}</div></div>`;
 
 const write = async (file, html) => {
@@ -105,9 +124,13 @@ const write = async (file, html) => {
 };
 
 // Home page: keep its own meta, add content and links.
-await write("dist/index.html", template.replace('<div id="root"></div>', fallback(
+const homeHtml = template.replace('<div id="root"></div>', fallback(
   `<h1>WEARD Management: creator talent management, UK and Asia</h1><p>WEARD is a highly curated, culturally fluent talent company representing distinctive creators and building brand partnerships across the UK and Asia.</p>${rosterLinks}`
-)));
+));
+await write("dist/index.html", homeHtml);
+// Business-card QR code address: the home page (its canonical tag still points to /), served directly
+// instead of through the 404 redirect.
+await write("dist/card.html", homeHtml);
 
 const creatorPages = new Map(share.map((c) => [`creators/${c.slug}`, c]));
 for (const [path, title, description, body, card] of [...pages, ...creators]) {
@@ -136,6 +159,8 @@ for (const [path, title, description, body, card] of [...pages, ...creators]) {
       .replace(/(<meta\s+property="og:type"\s+content=")[^"]*("\s*\/?>)/, `$1profile$2`);
   }
   if (creator) html = html.replace("</head>", `${creatorJsonLd(creator)}\n  </head>`);
+  const pageLd = pageJsonLd(path, title);
+  if (pageLd) html = html.replace("</head>", `${pageLd}\n  </head>`);
   // Written as dist/<path>.html (not <path>/index.html): GitHub Pages then serves /about directly,
   // matching the canonical tag and sitemap, instead of 301-redirecting to /about/.
   await write(join("dist", `${path}.html`), html);
@@ -172,7 +197,17 @@ for (const l of ASIANCY_LANGS) {
     .replace('<div id="root"></div>', fallback(inner));
   // FAQ structured data (English page only, where the FAQ exists) so search and AI tools can quote it.
   const faqLd = t.faq ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: t.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }).replaceAll("<", "\\u003c")}</script>\n  ` : "";
-  await write(join("dist", `${l.path.slice(1)}.html`), faqLd ? html.replace("</head>", `${faqLd}</head>`) : html);
+  const serviceLd = jsonLd({
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name: "Asiancy by WEARD",
+    serviceType: "UK–Asia influencer marketing and creator campaign management",
+    description: t.metaDescription,
+    url,
+    provider: { "@id": `${origin}/#organization` },
+    areaServed: ["United Kingdom", "Hong Kong", "China", "Thailand", "APAC"],
+  });
+  await write(join("dist", `${l.path.slice(1)}.html`), html.replace("</head>", `${faqLd}${serviceLd}\n  </head>`));
 }
 
 // Sitemap: the main pages from public/sitemap.xml, then one URL per creator in creator-share.json
@@ -182,3 +217,58 @@ const sitemap = (await readFile("dist/sitemap.xml", "utf8")).replace(/[ \t]*<url
 const creatorUrls = share.map((c) => sitemapUrl(`/creators/${c.slug}`, "monthly", "0.6")).join("");
 const languageUrls = ASIANCY_LANGS.filter((l) => l.code !== "en").map((l) => sitemapUrl(l.path, "monthly", "0.7")).join("");
 await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${creatorUrls}${languageUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
+
+// /llms.txt and /llms-full.txt: a plain-text summary of WEARD for AI tools. The creator list comes from
+// creator-share.json and the Asiancy text from asiancy-i18n.js, so both stay in step with the site.
+const en = ASIANCY_COPY.en;
+const contactBlock = `## Contact
+
+- Email: info@weardmgmt.com
+- Contact page: ${origin}/contact
+- Instagram: https://www.instagram.com/weardmgmt
+- TikTok: https://www.tiktok.com/@weardmgmt
+`;
+await writeFile("dist/llms.txt", `# WEARD Management
+
+> WEARD Management Limited is a creator talent management and influencer marketing agency connecting distinctive creators with brands across the UK, Asia and APAC. Asiancy is its UK–Asia service for market-entry and cross-border creator campaigns.
+
+[Full WEARD reference, including every creator](${origin}/llms-full.txt)
+
+## Primary pages
+
+- [Home](${origin}/): Agency overview, creator highlights and brand partnerships.
+- [About](${origin}/about): WEARD's creator-first, culturally fluent approach.
+- [Creator roster](${origin}/roster): Every creator WEARD represents.
+- [Asiancy](${origin}/asiancy): UK–Asia influencer marketing and UK launch campaigns for Asian brands.
+- [Contact](${origin}/contact): Brand campaign enquiries and creator representation applications.
+
+## Asiancy in other languages
+
+${ASIANCY_LANGS.filter((l) => l.code !== "en").map((l) => `- [${l.label}](${origin}${l.path})`).join("\n")}
+
+${contactBlock}`);
+await writeFile("dist/llms-full.txt", `# WEARD Management: service and creator reference
+
+WEARD Management Limited is a creator-first talent management and influencer marketing agency. It represents creators and manages brand partnerships across the UK, Asia and APAC.
+
+## Asiancy
+
+${en.whoLine}
+
+### ${en.ukLaunch.title.join(" ")}
+
+${en.ukLaunch.answer}
+
+${en.ukLaunch.steps.map(([title, body], i) => `${i + 1}. ${title}: ${body}`).join("\n")}
+
+### ${en.faqTitle}
+
+${en.faq.map(([q, a]) => `**${q}** ${a}`).join("\n\n")}
+
+## Creator roster
+
+${share.map((c) => `- [${c.name}](${origin}/creators/${c.slug}) (${c.handle}), ${c.category}: ${c.summary}`).join("\n")}
+
+${contactBlock}
+Last updated: ${lastUpdated}
+`);

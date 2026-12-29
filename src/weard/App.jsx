@@ -4357,7 +4357,7 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
 function Footer({ onNav }) {
   return (
     <footer className="border-t border-neutral-200 dark:border-neutral-800">
-      <div className="max-w-7xl mx-auto px-4 py-8 grid md:grid-cols-3 gap-6 items-start">
+      <div className="max-w-7xl mx-auto px-4 pt-8 pb-24 md:pb-8 grid md:grid-cols-3 gap-6 items-start">
         <div>
           <div className={cn("inline-block font-black tracking-widest", TEXT_GRAD)}>WEARD</div>
           <div className="text-xs uppercase tracking-[0.25em] text-neutral-500">Management</div>
@@ -4365,6 +4365,10 @@ function Footer({ onNav }) {
         <div className="text-sm text-neutral-600 dark:text-neutral-400 text-center md:text-left">
           <div>© {new Date().getFullYear()} WEARD Management Limited. All rights reserved.</div>
           <div className="mt-1">Distinctive talent. Culturally fluent work. UK ↔ Asia.</div>
+          <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            Powered by{" "}
+            <a href="https://www.mtsoln.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline-offset-2 hover:underline">Mercury</a>
+          </div>
         </div>
         <div className="flex gap-4 text-sm justify-start md:justify-end">
           <SiteLink to="contact" onNav={onNav} className="underline">Contact</SiteLink>
