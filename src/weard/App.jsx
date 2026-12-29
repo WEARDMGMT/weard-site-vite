@@ -1932,7 +1932,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
               )}
               {email && (
                 <a
-                  className="h-9 px-3 rounded-full bg-neutral-100 dark:bg-neutral-800 grid place-items-center text-xs"
+                  className="h-9 px-3 rounded-full bg-neutral-100 dark:bg-neutral-800 inline-flex items-center whitespace-nowrap text-xs"
                   href={`mailto:${email}`}
                   aria-label="Email"
                   title="Email"
@@ -2402,12 +2402,12 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
 function RosterReach() {
   const total = STARTER_CREATORS.reduce((sum, c) => sum + creatorReach(c), 0);
   const stats = [
-    [`${(Math.floor(total / 1e5) / 10).toFixed(1)}M+`, "combined followers"],
+    [reachLabel(total), "combined followers"],
     [STARTER_CREATORS.length, "creators on the roster"],
     ["UK ↔ Asia", "audiences we reach"],
   ];
   return (
-    <dl className="roster-reach" aria-label={`${shortFormat(total)}+ combined followers across ${STARTER_CREATORS.length} creators`}>
+    <dl className="roster-reach" aria-label={`${reachLabel(total)} combined followers across ${STARTER_CREATORS.length} creators`}>
       {stats.map(([value, label]) => (
         <div key={label}>
           <dt>{label}</dt>
@@ -2425,6 +2425,9 @@ const SPOTLIGHT_SLUGS = ["immi-faith", "very-british-problems", "sophia-price", 
 
 const creatorReach = (c) =>
   SOCIAL_FOLLOWER_FIELDS.reduce((sum, field) => sum + (cleanNum(c[field]) ?? 0), 0);
+
+// Rounded down, so "7.1M+" is always true and every total on the page matches.
+const reachLabel = (total) => `${(Math.floor(total / 1e5) / 10).toFixed(1)}M+`;
 
 const biggestPlatform = (c) => {
   const options = [
@@ -2487,7 +2490,7 @@ function RosterSpotlight({ onExploreRoster }) {
       </div>
       <div className="roster-spotlight__meta">
         <p>
-          <strong>{shortFormat(totalReach)}+</strong> combined followers across {STARTER_CREATORS.length} creators
+          <strong>{reachLabel(totalReach)}</strong> combined followers across {STARTER_CREATORS.length} creators
         </p>
         <button type="button" onClick={onExploreRoster}>
           See the full roster <ArrowRight size={16} />

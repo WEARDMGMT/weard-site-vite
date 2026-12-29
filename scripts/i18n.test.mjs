@@ -17,6 +17,7 @@ test("sentences with names translate; unknown text stays English", () => {
   const t = createTranslator(getMessages("zh-hans"));
   assert.equal(t("why brands collab with Joshua"), "品牌为何与 Joshua 合作");
   assert.equal(t("Remove Immi Faith from your shortlist"), "将 Immi Faith 从候选名单移除");
+  assert.equal(t(" combined followers across 13 creators").trim(), "粉丝总数，来自 13 位创作者");
   assert.equal(t("Something brand new"), "Something brand new");
   assert.equal(createTranslator(null)("Home"), "Home");
 });

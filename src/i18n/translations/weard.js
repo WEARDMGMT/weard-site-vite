@@ -9,6 +9,7 @@ const entries = [
   ["Start Your Campaign", "开始您的营销项目", "開始您的行銷企劃"],
   ["Powered by", "技术支持：", "技術支援："],
   // Sentences with a name or number in them. More specific ones go first.
+  ["combined followers across ${count} creators", "粉丝总数，来自 ${count} 位创作者", "粉絲總數，來自 ${count} 位創作者"],
   ["${total} combined followers across ${count} creators", "${count} 位创作者的全网粉丝总数达 ${total}", "${count} 位創作者的全網粉絲總數達 ${total}"],
   ["${name}: ${count} ${platform} followers. View profile", "${name}：${platform} 粉丝 ${count}。查看主页", "${name}：${platform} 粉絲 ${count}。查看主頁"],
   ["View ${name}'s WEARD profile", "查看 ${name} 的 WEARD 主页", "查看 ${name} 的 WEARD 主頁"],
