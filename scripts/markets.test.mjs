@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { MARKETS, marketFromPath } from "../src/weard/markets.js";
+
+test("market pages are complete, unique and point at real creators", () => {
+  const slugs = new Set(JSON.parse(readFileSync("src/weard/creator-share.json", "utf8")).map((c) => c.slug));
+  for (const field of ["key", "path", "metaTitle", "metaDescription", "answer"]) assert.equal(new Set(MARKETS.map((m) => m[field])).size, MARKETS.length, field);
+  for (const m of MARKETS) {
+    assert.ok(m.metaTitle.length <= 70 && m.metaDescription.length <= 180, m.key);
+    for (const [slug] of m.creators) assert.ok(slugs.has(slug), slug);
+    assert.equal(marketFromPath(`${m.path}/`), m);
+  }
+  assert.equal(marketFromPath("/asiancy"), null);
+});

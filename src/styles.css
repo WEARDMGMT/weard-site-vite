@@ -1220,3 +1220,27 @@ html:lang(zh) .about-hero h1 { font-size: clamp(2rem, 9vw, 7.8rem); }
 html:lang(zh) .hero-tagline { letter-spacing: .12em !important; text-wrap: balance; }
 html:lang(zh) .asiancy-wordmark { line-height: .82 !important; letter-spacing: -.075em !important; }
 html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 3.5vw, 2.9rem); }
+
+/* ===== Market pages (Korean, Chinese, Japanese, Thai and APAC brands) ===== */
+.market-hero { max-width: 1050px; padding: clamp(4rem, 9vw, 8rem) 0 0; }
+.market-hero h1 { margin-top: 1.5rem; font-size: clamp(2.5rem, 6.6vw, 5.6rem); font-weight: 900; line-height: .98; letter-spacing: -.05em; text-wrap: balance; }
+.market-hero h1 em { color: #b8ff36; font-style: normal; }
+.market-hero > p:not(.asiancy-section-label) { max-width: 720px; margin-top: 2rem; color: rgba(255,255,255,.78); font-size: 1.15rem; line-height: 1.7; }
+.market-button { display: inline-flex; flex-shrink: 0; align-items: center; gap: .7rem; margin-top: 2rem; padding: 1rem 1.4rem; border-radius: 999px; background: #fff; color: #080808; font-weight: 750; transition: transform .25s; }
+.market-button:hover { transform: translateY(-3px); }
+.market-page .asiancy-deliverables h2, .market-creators h2 { font-size: clamp(2rem, 3.8vw, 3.4rem); font-weight: 900; line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+.market-page .asiancy-launch ol { margin-top: 0; }
+.market-creators { margin-top: 7rem; }
+.market-creators h2 { margin-top: 1.25rem; }
+.market-creators > p:not(.asiancy-section-label) { max-width: 720px; margin-top: 1.25rem; color: rgba(255,255,255,.7); line-height: 1.7; }
+.market-creators > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.market-creators a { display: flex; flex-direction: column; gap: .3rem; }
+.market-creators img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.2rem; margin-bottom: .5rem; background: rgba(255,255,255,.08); transition: transform .3s; }
+.market-creators a:hover img { transform: translateY(-4px); }
+.market-creators a span { color: rgba(255,255,255,.66); font-size: .9rem; line-height: 1.5; }
+.market-links { margin-top: 5rem; }
+.market-links > div { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.25rem; }
+.market-links a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: .7rem 1.2rem; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; font-weight: 700; transition: background .2s, color .2s; }
+.market-links a:hover { background: #fff; color: #080808; }
+.market-page a:focus-visible, .market-links a:focus-visible { outline: 2px solid #b8ff36; outline-offset: 3px; }
+@media (max-width: 800px) { .market-creators > div { grid-template-columns: 1fr 1fr; } }

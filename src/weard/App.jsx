@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
+import { MARKETS, MARKET_STEPS, marketFromPath } from "./markets.js";
 import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n.js";
 import { HTML_LANG, LOCALE, localPath, tr } from "../i18n/index.js";
 import { SITE_META } from "../i18n/meta.js";
@@ -869,6 +870,7 @@ const PAGE_PATHS = {
   privacy: "/privacy",
   terms: "/terms",
   asiancy: "/asiancy",
+  ...Object.fromEntries(MARKETS.map((m) => [m.key, m.path])),
 };
 
 // Address printed in the business-card QR code. It shows the home page but keeps its own
@@ -995,7 +997,7 @@ const initialRoute = (creators) => {
   if (CARD_PATHS.has(normalized)) return { page: "home", creator: null };
   if (RETIRED_SEO_PATHS.has(normalized)) return { page: "asiancy", creator: null };
   if (asiancyLangFromPath(window.location.pathname)) return { page: "asiancy", creator: null };
-  const match = Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
+  const match = LOCALE !== "en" && marketFromPath(normalized) ? null : Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
   return { page: match?.[0] || "not-found", creator: null };
 };
 
@@ -1125,7 +1127,7 @@ export default function App() {
       setActivePage("asiancy");
       return;
     }
-    const match = Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
+    const match = LOCALE !== "en" && marketFromPath(normalized) ? null : Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
     setSelectedCreator(null);
     setActivePage(match?.[0] || "not-found");
   };
@@ -1221,6 +1223,7 @@ useEffect(() => {
         description:
           "Asiancy is WEARD’s UK–Asia market capability, connecting APAC brands, British audiences, and Asian diaspora communities through culture-first influencer marketing.",
       },
+      ...Object.fromEntries(MARKETS.map((m) => [m.key, { title: m.metaTitle, description: m.metaDescription }])),
       "not-found": {
         title: "Page Not Found | WEARD Management",
         description: "The requested page could not be found. Return to the WEARD Management homepage.",
@@ -1339,6 +1342,11 @@ useEffect(() => {
               <Asiancy onNav={navigate} lang={asiancyLang} onLang={(code) => navigate("asiancy", { lang: code, path: ASIANCY_LANGS.find((l) => l.code === code).path })} />
             </motion.section>
           )}
+          {MARKETS.filter((m) => m.key === activePage).map((m) => (
+            <motion.section key={m.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <MarketPage market={m} onNav={navigate} />
+            </motion.section>
+          ))}
           {activePage === "privacy" && (
             <motion.section
             key="privacy" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}  exit={{ opacity: 0, y: -8 }}
@@ -1425,13 +1433,15 @@ useEffect(() => {
 // English / Simplified / Traditional links to the same page in the other language.
 function LanguageSwitch({ dark = false }) {
   const path = stripLocale(window.location.pathname);
+  // The market pages are English only, so their switch goes to the Chinese Asiancy page.
   const base = CARD_PATHS.has(path) ? "/" : path;
+  const hrefFor = (l) => withLocale(marketFromPath(base) && l.code !== "en" ? "/asiancy" : base, l.code);
   return (
     <div className="flex items-center gap-1" role="group" aria-label="Language">
       {SITE_LOCALES.map((l) => (
         <a
           key={l.code}
-          href={withLocale(base, l.code)}
+          href={hrefFor(l)}
           hrefLang={l.htmlLang}
           lang={l.htmlLang}
           aria-label={l.label}
@@ -2151,6 +2161,93 @@ function StickyMobileCta({ onNav }) {
 }
 
 
+// ======= MARKET PAGES =======
+// Wording lives in markets.js.
+function MarketLinks({ onNav, current, title }) {
+  return (
+    <nav className="market-links" aria-label={title}>
+      <p className="asiancy-section-label">{title}</p>
+      <div>
+        {MARKETS.filter((m) => m.key !== current).map((m) => (
+          <SiteLink key={m.key} to={m.key} onNav={onNav}>{m.short} <ArrowRight size={16} aria-hidden="true" /></SiteLink>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function MarketPage({ market, onNav }) {
+  const creators = market.creators
+    .map(([slug, why]) => [STARTER_CREATORS.find((c) => creatorSlug(c) === slug), why])
+    .filter(([c]) => c && !HIDDEN_FROM_ROSTER.includes(creatorSlug(c)));
+  return (
+    <section className="dark asiancy-page culture-page market-page">
+      <div className="asiancy-noise" aria-hidden="true" />
+      <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
+      <div className="asiancy-shell">
+        <header className="market-hero">
+          <p className="asiancy-section-label"><SiteLink to="asiancy" onNav={onNav}>Asiancy by WEARD</SiteLink></p>
+          <h1>{market.title[0]} <em>{market.title[1]}</em></h1>
+          <p>{market.answer}</p>
+          <SiteLink to="contact" onNav={onNav} className="market-button">Tell us about your launch <ArrowRight size={16} aria-hidden="true" /></SiteLink>
+        </header>
+
+        <section className="asiancy-deliverables asiancy-launch" aria-labelledby="market-points">
+          <div>
+            <p className="asiancy-section-label">Before you launch</p>
+            <h2 id="market-points">{market.pointsTitle[0]} {market.pointsTitle[1]}</h2>
+          </div>
+          <ol>{market.points.map(([title, body]) => <li key={title}><strong>{title}</strong><span>{body}</span></li>)}</ol>
+        </section>
+
+        <section className="market-creators" aria-labelledby="market-creators">
+          <p className="asiancy-section-label">Creators to consider</p>
+          <h2 id="market-creators">People who fit the brief.</h2>
+          <p>{market.experience}</p>
+          <div>
+            {creators.map(([c, why]) => (
+              <a
+                key={creatorSlug(c)}
+                href={localPath(`/creators/${creatorSlug(c)}`)}
+                onClick={(e) => {
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  window.weardOpenProfile(c);
+                }}
+              >
+                <img src={c.photo || c.profile_image} alt="" loading="lazy" decoding="async" />
+                <strong>{c.name}</strong>
+                <span>{why}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="asiancy-deliverables asiancy-launch" aria-labelledby="market-steps">
+          <div>
+            <p className="asiancy-section-label">How it works</p>
+            <h2 id="market-steps">From first brief to results.</h2>
+          </div>
+          <ol>{MARKET_STEPS.map(([title, body]) => <li key={title}><strong>{title}</strong><span>{body}</span></li>)}</ol>
+        </section>
+
+        <section className="asiancy-faq" aria-labelledby="market-faq">
+          <p className="asiancy-section-label">Questions brands ask</p>
+          <h2 id="market-faq">Good to know.</h2>
+          {market.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </section>
+
+        <MarketLinks onNav={onNav} current={market.key} title="Other markets" />
+
+        <div className="asiancy-cta">
+          <div><span>Ready when you are</span><p>Plan your<br />UK launch.</p></div>
+          <SiteLink to="contact" onNav={onNav} className="market-button">Start a campaign <ArrowRight size={18} aria-hidden="true" /></SiteLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ======= HOME =======
 function Asiancy({ onNav, lang = "en", onLang }) {
   const t = ASIANCY_COPY[lang] || ASIANCY_COPY.en;
@@ -2227,6 +2324,8 @@ function Asiancy({ onNav, lang = "en", onLang }) {
             </div>
           </section>
         )}
+
+        {lang === "en" && <MarketLinks onNav={onNav} title="Choose your home market" />}
 
         <div className="asiancy-services">
           {services.map(([number, title, body], index) => (
