@@ -42,7 +42,7 @@ export const ASIANCY_COPY = {
     faq: [
       ["What is Asiancy?", "Asiancy is WEARD Management’s UK–Asia service. It helps Asian brands launch and grow in the UK through creator and influencer marketing, and helps UK brands reach audiences in Hong Kong, mainland China, Thailand and wider APAC."],
       ["How do Asian brands launch in the UK with influencers?", "Start with one clear UK audience, explain the brand in terms British shoppers recognise, and work with UK creators whose followers are in that audience. Label paid posts as ads, track results by creator, and scale what sells. Asiancy runs each of these steps for you."],
-      ["Which UK creators do you work with?", "WEARD represents UK creators across food, family, lifestyle, finance and comedy, including British-Asian creators such as Very British Korean and The Olive Tree Family. We also find and book creators outside our roster when a brief needs them."],
+      ["Which UK creators do you work with?", "The best ones for your brief, whether or not they are on our roster. We choose creators by audience, content style and results, then find and book them for you. We also represent our own UK creators, including Very British Korean and The Olive Tree Family."],
       ["Do you help UK brands go into Asia too?", "Yes. Asiancy also helps UK brands reach audiences in Hong Kong, mainland China, Thailand and wider APAC, with creators and cultural insight from each market."],
       ["How do we get started?", "Send us a short brief through the contact page or at info@weardmgmt.com: your brand, your products, the UK audience you want to reach and your timing. We will come back with a plan and a creator shortlist."],
     ],
@@ -111,7 +111,7 @@ export const ASIANCY_COPY = {
     faq: [
       ["Asiancy 是什么？", "Asiancy 是 WEARD Management 旗下的英国与亚洲业务。我们通过创作者与网红营销，帮助亚洲品牌进入英国市场并持续成长，也帮助英国品牌触达香港、中国内地、泰国及更广泛亚太地区的受众。"],
       ["亚洲品牌如何借助网红进入英国市场？", "先确定一个清晰的英国受众，用英国消费者熟悉的方式介绍品牌，再与粉丝正属于这一受众的英国创作者合作。付费内容须标明为广告，按创作者追踪成效，再扩大真正带动销售的做法。以上每一步都可以由 Asiancy 为您执行。"],
-      ["你们与哪些英国创作者合作？", "WEARD 代理的英国创作者涵盖美食、家庭、生活方式、理财和喜剧，其中包括 Very British Korean 和 The Olive Tree Family 等英籍亚裔创作者。如项目需要，我们也会寻找并邀约名单以外的创作者。"],
+      ["你们与哪些英国创作者合作？", "我们为您的项目挑选最合适的创作者，不限于 WEARD 代理的名单。我们根据受众、内容风格和成效来选择，再为您寻找并邀约。我们也代理自己的英国创作者，包括 Very British Korean 和 The Olive Tree Family。"],
       ["你们也帮助英国品牌进入亚洲吗？", "是的。Asiancy 也帮助英国品牌触达香港、中国内地、泰国及更广泛亚太地区的受众，并提供来自各个市场的创作者和文化洞察。"],
       ["如何开始合作？", "请通过联系页面或发送电子邮件至 info@weardmgmt.com，简单介绍您的品牌、产品、希望触达的英国受众和时间安排。我们会为您提供方案和创作者候选名单。"],
     ],
@@ -180,7 +180,7 @@ export const ASIANCY_COPY = {
     faq: [
       ["Asiancy 是甚麼？", "Asiancy 是 WEARD Management 旗下的英國與亞洲業務。我們透過創作者與網紅行銷，協助亞洲品牌進入英國市場並持續成長，也協助英國品牌接觸香港、中國內地、泰國及更廣泛亞太地區的受眾。"],
       ["亞洲品牌如何借助網紅進入英國市場？", "先確定一個清晰的英國受眾，用英國消費者熟悉的方式介紹品牌，再與粉絲正屬於這個受眾的英國創作者合作。付費內容須標明為廣告，按創作者追蹤成效，再擴大真正帶動銷售的做法。以上每一步都可以由 Asiancy 為您執行。"],
-      ["你們與哪些英國創作者合作？", "WEARD 代理的英國創作者涵蓋美食、家庭、生活風格、理財和喜劇，其中包括 Very British Korean 和 The Olive Tree Family 等英籍亞裔創作者。如項目需要，我們也會尋找並邀約名單以外的創作者。"],
+      ["你們與哪些英國創作者合作？", "我們為您的項目挑選最合適的創作者，不限於 WEARD 代理的名單。我們根據受眾、內容風格和成效來選擇，再為您尋找並邀約。我們也代理自己的英國創作者，包括 Very British Korean 和 The Olive Tree Family。"],
       ["你們也協助英國品牌進入亞洲嗎？", "是的。Asiancy 也協助英國品牌接觸香港、中國內地、泰國及更廣泛亞太地區的受眾，並提供來自各個市場的創作者和文化洞察。"],
       ["如何開始合作？", "請透過聯絡頁面或電郵至 info@weardmgmt.com，簡單介紹您的品牌、產品、希望接觸的英國受眾和時間安排。我們會為您提供方案和創作者候選名單。"],
     ],

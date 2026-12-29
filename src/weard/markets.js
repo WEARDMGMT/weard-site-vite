@@ -26,7 +26,7 @@ export const MARKETS = [
       ["sophia-price", "Thai-British fashion and beauty"],
     ],
     faq: [
-      ["Which agency helps Asian brands launch in the UK with influencers?", "WEARD Management does this through Asiancy, its UK–Asia service. It is based in London, represents its own creators and also books creators outside its roster."],
+      ["Which agency helps Asian brands launch in the UK with influencers?", "WEARD Management does this through Asiancy, its UK–Asia service. It is based in London and books the best creators for each brief, from its own roster and beyond."],
       ["Do we need creators with Asian heritage?", "Not always. They are a strong choice when culture is part of the story or you want to reach British-Asian communities. For a mass-market launch, a mix usually makes more sense."],
       COST,
     ],
@@ -117,7 +117,7 @@ export const MARKETS = [
     metaTitle: "Influencer Marketing for Thai Brands in the UK | WEARD",
     metaDescription: "WEARD helps Thai food, drink, beauty, fashion and travel brands reach the UK with creators, including Thai-British creator Sophia Price.",
     title: ["Influencer marketing for", "Thai brands in the UK."],
-    answer: "WEARD Management helps Thai food, drink, beauty, fashion and travel brands reach UK audiences through creators. We represent creators with Thai heritage, including Sophia Price and Josefine Uddman, and our creators have worked with Singha and Central Department Store.",
+    answer: "WEARD Management helps Thai food, drink, beauty, fashion and travel brands reach people in the UK and Thailand through creators. We represent Sophia Price and Josefine Uddman, creators with Thai heritage who are based in Thailand, alongside UK creators such as Alissa Eady. Our creators have worked with Singha and Central Department Store.",
     pointsTitle: ["What Thai brands", "should plan for."],
     points: [
       ["Go beyond the holiday", "Many people in the UK know Thailand through travel or their local restaurant. Creators can bring your brand into a normal week at home."],
@@ -127,10 +127,9 @@ export const MARKETS = [
     ],
     experience: "Brands our creators have worked with include Singha and Central Department Store.",
     creators: [
-      ["sophia-price", "Thai-British fashion and beauty, with a mostly Thai audience"],
+      ["alissa-eady", "UK-based cooking and lifestyle, with followers in the UK and Thailand"],
+      ["sophia-price", "Thai-British fashion and beauty, based in Thailand"],
       ["josefine-uddman", "Swedish-Thai beauty and skincare, based in Thailand"],
-      ["imhungryinlondon", "London food, for restaurants, snacks and sauces"],
-      ["the-olive-tree-family", "Family food and travel, with a mostly UK audience"],
     ],
     faq: [
       ["How do Thai brands reach UK customers with influencers?", "Start with one product and one UK occasion, such as a quick weeknight meal. Pair UK creators who can show everyday use with Thai creators who can tell the story behind it, and make sure people can buy it in the UK."],

@@ -1243,4 +1243,5 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .market-links a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: .7rem 1.2rem; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; font-weight: 700; transition: background .2s, color .2s; }
 .market-links a:hover { background: #fff; color: #080808; }
 .market-page a:focus-visible, .market-links a:focus-visible { outline: 2px solid #b8ff36; outline-offset: 3px; }
+@media (min-width: 801px) { .market-creators > div:has(> a:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 800px) { .market-creators > div { grid-template-columns: 1fr 1fr; } }
