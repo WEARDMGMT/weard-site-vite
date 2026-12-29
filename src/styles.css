@@ -1202,3 +1202,12 @@ body.weard-loading {
 .asiancy-shell:lang(ko) { word-break: keep-all; }
 .asiancy-shell:lang(ja), .asiancy-shell:lang(zh) { line-break: strict; }
 .asiancy-shell:lang(th) :is(h2, h3, .asiancy-cta p) { line-height: 1.35; }
+
+/* Chinese pages: the tight English headline spacing makes Chinese characters collide, so open the
+   lines up, drop the squeezed letter spacing and balance line breaks. */
+html:lang(zh) :is(h1:not(.weard-hero__title), h2, h3, .asiancy-cta p, .about-final p, .pillars-ui__name) { line-height: 1.16 !important; letter-spacing: 0 !important; text-wrap: balance; }
+html:lang(zh) .weare-line { font-size: clamp(2rem, 6.6vw, 5rem) !important; line-height: 1.16 !important; letter-spacing: 0 !important; }
+html:lang(zh) .about-hero h1 { font-size: clamp(2.8rem, 9vw, 7.8rem); }
+html:lang(zh) .hero-tagline { letter-spacing: .12em !important; text-wrap: balance; }
+html:lang(zh) .asiancy-wordmark { line-height: .82 !important; letter-spacing: -.075em !important; }
+html:lang(zh) #asiancy-launch-title { font-size: clamp(2rem, 3.8vw, 3.1rem); }

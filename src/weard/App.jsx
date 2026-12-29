@@ -5,6 +5,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
 import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n.js";
+import { HTML_LANG, LOCALE, localPath, tr } from "../i18n/index.js";
+import { SITE_META } from "../i18n/meta.js";
+import { SITE_LOCALES, localeFromPath, stripLocale, withLocale } from "../i18n/routes.js";
 import { Instagram, Mail, ArrowRight, ArrowUp, Menu, X, Youtube, UploadCloud, ShieldCheck } from "lucide-react";
 // Simple TikTok icon (outline) to match lucide style
 const TikTokIcon = ({ size = 16, className = "" }) => (
@@ -983,7 +986,7 @@ function NotFound({ onNav }) {
 // never renders Home first and then gets stuck waiting on Home's exit animation.
 const initialRoute = (creators) => {
   if (typeof window === "undefined") return { page: "home", creator: null };
-  const normalized = window.location.pathname.replace(/\/+$/, "") || "/";
+  const normalized = stripLocale(window.location.pathname);
   if (normalized.startsWith("/creators/")) {
     const slug = normalized.split("/")[2];
     const creator = creators.find((c) => c?.name && creatorSlug(c) === slug);
@@ -991,7 +994,7 @@ const initialRoute = (creators) => {
   }
   if (CARD_PATHS.has(normalized)) return { page: "home", creator: null };
   if (RETIRED_SEO_PATHS.has(normalized)) return { page: "asiancy", creator: null };
-  if (asiancyLangFromPath(normalized)) return { page: "asiancy", creator: null };
+  if (asiancyLangFromPath(window.location.pathname)) return { page: "asiancy", creator: null };
   const match = Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
   return { page: match?.[0] || "not-found", creator: null };
 };
@@ -1002,7 +1005,7 @@ const initialRoute = (creators) => {
 const SHORTLIST_KEY = "weard-shortlist";
 const ShortlistContext = React.createContext({ slugs: [], has: () => false, toggle: () => {}, clear: () => {} });
 const useShortlist = () => React.useContext(ShortlistContext);
-const listNames = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+const listNames = (names) => (names.length < 2 ? names.join("") : LOCALE !== "en" ? names.join("、") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 
 function ShortlistButton({ creator, className = "" }) {
   const { has, toggle } = useShortlist();
@@ -1094,7 +1097,7 @@ export default function App() {
   }, [creators]);
 
   const resolveRoute = (path) => {
-    const normalized = path.replace(/\/+$/, "") || "/";
+    const normalized = stripLocale(path);
     if (normalized.startsWith("/creators/")) {
       const slug = normalized.split("/")[2];
       const creator = creatorSlugMap.get(slug);
@@ -1110,12 +1113,12 @@ export default function App() {
       return;
     }
     if (RETIRED_SEO_PATHS.has(normalized)) {
-      window.history.replaceState({}, "", PAGE_PATHS.asiancy);
+      window.history.replaceState({}, "", localPath(PAGE_PATHS.asiancy));
       setSelectedCreator(null);
       setActivePage("asiancy");
       return;
     }
-    const lang = asiancyLangFromPath(normalized);
+    const lang = asiancyLangFromPath(path);
     if (lang) {
       setAsiancyLang(lang);
       setSelectedCreator(null);
@@ -1128,10 +1131,12 @@ export default function App() {
   };
 
   const navigate = (k, options = {}) => {
-    const path = options.path || PAGE_PATHS[k] || "/";
+    const path = options.lang ? options.path : localPath(options.path || PAGE_PATHS[k] || "/");
+    // Moving between English and Chinese reloads the page in that language.
+    if (localeFromPath(path) !== LOCALE) { window.location.assign(path); return; }
     setActivePage(k);
     if (k !== "profile") setSelectedCreator(null);
-    if (k === "asiancy") setAsiancyLang(options.lang || "en");
+    if (k === "asiancy") setAsiancyLang(options.lang || LOCALE);
     setMenuOpen(false);
     if (k === "contact") {
       setEnquiryCreator(options.creatorName || "");
@@ -1225,8 +1230,8 @@ useEffect(() => {
     if (activePage === "asiancy") {
       meta.asiancy = { title: ASIANCY_COPY[asiancyLanguage.code].metaTitle, description: ASIANCY_COPY[asiancyLanguage.code].metaDescription };
     }
-    document.documentElement.lang = activePage === "asiancy" ? asiancyLanguage.htmlLang : "en-GB";
-    const metaConfig = meta[activePage] || meta["not-found"];
+    document.documentElement.lang = activePage === "asiancy" ? asiancyLanguage.htmlLang : HTML_LANG;
+    const metaConfig = SITE_META[LOCALE]?.[activePage] || meta[activePage] || meta["not-found"];
     document.title = metaConfig.title;
     const descriptionTag =
       document.querySelector('meta[name="description"]') ||
@@ -1244,7 +1249,7 @@ useEffect(() => {
       document.querySelector('link[rel="canonical"]') ||
       document.head.appendChild(document.createElement("link"));
     canonical.setAttribute("rel", "canonical");
-    const pagePath = activePage === "asiancy" ? asiancyLanguage.path : PAGE_PATHS[activePage] || window.location.pathname;
+    const pagePath = activePage === "asiancy" ? asiancyLanguage.path : PAGE_PATHS[activePage] ? localPath(PAGE_PATHS[activePage]) : window.location.pathname;
     canonical.setAttribute("href", `https://weardmgmt.com${pagePath}`);
     const socialUrl = `https://weardmgmt.com${pagePath}`;
     const setMeta = (selector, attribute, value) => {
@@ -1417,6 +1422,35 @@ useEffect(() => {
   );
 }
 
+// English / Simplified / Traditional links to the same page in the other language.
+function LanguageSwitch({ dark = false }) {
+  const path = stripLocale(window.location.pathname);
+  const base = CARD_PATHS.has(path) ? "/" : path;
+  return (
+    <div className="flex items-center gap-1" role="group" aria-label="Language">
+      {SITE_LOCALES.map((l) => (
+        <a
+          key={l.code}
+          href={withLocale(base, l.code)}
+          hrefLang={l.htmlLang}
+          lang={l.htmlLang}
+          aria-label={l.label}
+          aria-current={l.code === LOCALE ? "true" : undefined}
+          className={cn(
+            "inline-flex h-8 min-w-8 items-center justify-center rounded-full px-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
+            dark && "h-11 min-w-11",
+            l.code === LOCALE
+              ? (dark ? "bg-white text-neutral-900" : "bg-neutral-900 text-white")
+              : (dark ? "text-neutral-300 hover:bg-white/10" : "text-neutral-600 hover:bg-neutral-900/5 hover:text-neutral-900")
+          )}
+        >
+          {l.short}
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function Header({ onNav, active, menuOpen, setMenuOpen }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const nav = [
@@ -1482,7 +1516,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
           <span className={cn("font-black tracking-widest text-xl sm:text-2xl", TEXT_GRAD)}>WEARD</span>
           <span className="text-xs sm:text-sm uppercase tracking-[0.25em] text-neutral-600">Management</span>
         </div>
-        <nav className="hidden md:flex items-center gap-6" aria-label="Primary">
+        <nav className="hidden lg:flex items-center gap-1 xl:gap-6 whitespace-nowrap" aria-label="Primary">
           {nav.map((n) => (
             <SiteLink
               key={n.k}
@@ -1503,6 +1537,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
               </span>
             </SiteLink>
           ))}
+          {active !== "asiancy" && <LanguageSwitch />}
           <SiteLink
             to="contact"
             onNav={onNav}
@@ -1515,7 +1550,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
             Start a Campaign <ArrowRight size={14} />
           </SiteLink>
         </nav>
-        <div className="md:hidden flex items-center gap-2">
+        <div className="lg:hidden flex items-center gap-2">
           <SiteLink
             to="contact"
             onNav={onNav}
@@ -1591,6 +1626,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
               >
                 Start a Campaign <ArrowRight size={14} />
               </SiteLink>
+              {active !== "asiancy" && <div className="mt-2 flex justify-center"><LanguageSwitch dark /></div>}
             </div>
           </motion.div>
         )}
@@ -1602,6 +1638,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
   // Set document title for SEO/nice browser tab text
   useEffect(() => {
     const name = creator?.name;
+    document.documentElement.lang = HTML_LANG;
     document.title = name
       ? `${name} • WEARD Management`
       : "Profile • WEARD Management";
@@ -1613,7 +1650,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
       .filter(Boolean)
       .map((handle) => `@${handle}`)
       .join(", ");
-    const description = creator?.seoDescription || (name
+    const description = (LOCALE !== "en" && creator?.bio && tr(creator.bio)) || creator?.seoDescription || (name
       ? `${name} (${handles || "creator"}) represented by WEARD Management for global influencer campaigns and creator representation.`
       : "Creator profile on WEARD Management.");
     const descriptionTag =
@@ -1627,7 +1664,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
     canonical.setAttribute("rel", "canonical");
     canonical.setAttribute(
       "href",
-      name ? `https://weardmgmt.com/creators/${creatorSlug(creator)}` : "https://weardmgmt.com/roster"
+      `https://weardmgmt.com${localPath(name ? `/creators/${creatorSlug(creator)}` : "/roster")}`
     );
     return () => { document.title = "WEARD Management"; };
   }, [creator]);
@@ -2068,7 +2105,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
       {onJoin && (
         <div className="profile-join">
           <p><strong>Are you a creator?</strong> Tell us about you and what you want to build next.</p>
-          <a href="/contact" onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onJoin(); }}>
+          <a href={localPath("/contact")} onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onJoin(); }}>
             Join the roster <ArrowRight size={16} />
           </a>
         </div>
@@ -2078,10 +2115,11 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
 }
 
 function SiteLink({ to, onNav, className, children }) {
-  const href = PAGE_PATHS[to] || to;
+  const path = PAGE_PATHS[to] || to;
+  const href = localPath(path);
   const pageKey = PAGE_PATHS[to]
     ? to
-    : Object.entries(PAGE_PATHS).find(([, path]) => path === href)?.[0];
+    : Object.entries(PAGE_PATHS).find(([, p]) => p === path)?.[0];
   return (
     <a
       href={href}
@@ -2312,7 +2350,7 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
             onClick={onExploreRoster}
             className="group rounded-[1.6rem] border border-neutral-200 bg-neutral-950 px-5 py-5 text-white shadow-2xl transition hover:-translate-y-1 hover:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:px-7 sm:py-6"
           >
-            <span className="block text-[clamp(2.5rem,9vw,6.2rem)] font-black uppercase leading-[0.9] tracking-[-0.08em]">
+            <span className="weare-line block text-[clamp(2.5rem,9vw,6.2rem)] font-black uppercase leading-[0.9] tracking-[-0.08em]">
               We are talent management
             </span>
             <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.22em] text-white/70 group-hover:text-white">
@@ -2323,7 +2361,7 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
             <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.28em] text-neutral-600 dark:text-neutral-300">
               Introducing our agency division · <span className="text-indigo-600">Asiancy</span>
             </p>
-            <span className="block text-[clamp(2.5rem,9vw,6.2rem)] font-black uppercase leading-[0.9] tracking-[-0.08em]">
+            <span className="weare-line block text-[clamp(2.5rem,9vw,6.2rem)] font-black uppercase leading-[0.9] tracking-[-0.08em]">
               We are influencer marketing
             </span>
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
@@ -2577,7 +2615,7 @@ function HeroCarousel({ onExploreRoster, onWorkWithUs }) {
             <span className="weard-hero__descriptor">Talent Management Agency</span>
             <span className="sr-only"> for creators and brands in the UK and Asia</span>
           </h1>
-          <p>Distinctive creators. Culturally sharp campaigns. UK to Asia.</p>
+          <p className="hero-tagline">Distinctive creators. Culturally sharp campaigns. UK to Asia.</p>
           <div className="weard-hero__actions">
             <button type="button" onClick={onExploreRoster}>Meet our creators <ArrowRight size={16} /></button>
             <button type="button" onClick={onWorkWithUs}>Brief us <ArrowRight size={16} /></button>
@@ -3239,7 +3277,7 @@ function CreatorDirectory({ creators = [], onNav }) {
         {directory.map((entry) => (
           <li key={entry.slug} className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800/70 p-3">
             <a
-              href={`/creators/${entry.slug}`}
+              href={localPath(`/creators/${entry.slug}`)}
               onClick={(event) => {
                 if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
@@ -3301,7 +3339,7 @@ function CreatorCard({ p }) {
   const yts = cleanNum(p.youtube_subscribers) ?? 0;
   const total = (ig > 0 ? ig : 0) + (tt > 0 ? tt : 0) + (yts > 0 ? yts : 0);
 
-  const profilePath = `/creators/${creatorSlug(p)}`;
+  const profilePath = localPath(`/creators/${creatorSlug(p)}`);
   const rosterName = p.rosterName || p.name;
   const handle =
     p.rosterHandle ||
@@ -3439,7 +3477,7 @@ function CreatorCard({ p }) {
   <div className="flex items-start justify-between gap-3">
   <ShortlistButton creator={p} />
   <a
-    href={`/creators/${creatorSlug(p)}`}
+    href={localPath(`/creators/${creatorSlug(p)}`)}
     onClick={(event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -3551,11 +3589,11 @@ function LogoCarousel({ rowHeight = 76 }) {
 
 function PrivacyPolicy() {
   useEffect(() => {
-    document.title = "Privacy Policy • WEARD Management";
+    document.title = SITE_META[LOCALE]?.privacy.title || "Privacy Policy • WEARD Management";
     return () => { document.title = "WEARD Management"; };
   }, []);
 
-  const updated = new Date().toLocaleDateString("en-GB", {
+  const updated = new Date().toLocaleDateString(LOCALE === "zh-hans" ? "zh-CN" : LOCALE === "zh-hant" ? "zh-HK" : "en-GB", {
     day: "2-digit", month: "long", year: "numeric",
   });
 
@@ -3618,7 +3656,7 @@ function PrivacyPolicy() {
 
 function Terms() {
   useEffect(() => {
-    document.title = "Website Terms • WEARD Management";
+    document.title = SITE_META[LOCALE]?.terms.title || "Website Terms • WEARD Management";
     return () => { document.title = "WEARD Management"; };
   }, []);
 
@@ -3698,7 +3736,7 @@ function Terms() {
 
       <h2 className={sectionClass}>11. Privacy and cookies</h2>
       <p className={copyClass}>
-        Our <a className="underline underline-offset-2" href="/privacy">Privacy Policy</a> explains how we collect and use personal information and how our optional analytics technologies operate.
+        Our <a className="underline underline-offset-2" href={localPath("/privacy")}>Privacy Policy</a> explains how we collect and use personal information and how our optional analytics technologies operate.
       </p>
 
       <h2 className={sectionClass}>12. Breach of these terms</h2>
@@ -3734,7 +3772,7 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
     number: "",
     budget: "",
     timeline: "",
-    outline: creatorName ? `I'm interested in collaborating with ${creatorName}.` : "",
+    outline: creatorName ? tr(`I'm interested in collaborating with ${creatorName}.`) : "",
   });
   const [talent, setTalent] = useState({
     name: "",
@@ -3799,11 +3837,11 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
       Object.entries(form).map(([key, value]) => [key, normalizeTextField(value, key === "outline" ? 3000 : 300)])
     );
     if (!safeForm.brand || !safeForm.email || !safeForm.outline) {
-      alert("Please fill required fields.");
+      alert(tr("Please fill required fields."));
       return;
     }
     if (!isValidEmail(safeForm.email)) {
-      alert("Please enter a valid email address.");
+      alert(tr("Please enter a valid email address."));
       return;
     }
     setBrandNotice("");
@@ -3850,19 +3888,19 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
     const accepted = [];
     for (const file of files.slice(0, TALENT_STATS_MAX_FILES)) {
       if (!TALENT_STATS_ALLOWED_TYPES.has(file.type)) {
-        alert("Please upload only JPG, PNG, or WebP screenshots.");
+        alert(tr("Please upload only JPG, PNG, or WebP screenshots."));
         e.target.value = "";
         return;
       }
       if (file.size > TALENT_STATS_MAX_FILE_SIZE) {
-        alert(`Each screenshot must be ${formatFileSize(TALENT_STATS_MAX_FILE_SIZE)} or smaller.`);
+        alert(tr(`Each screenshot must be ${formatFileSize(TALENT_STATS_MAX_FILE_SIZE)} or smaller.`));
         e.target.value = "";
         return;
       }
       accepted.push(file);
     }
     if (files.length > TALENT_STATS_MAX_FILES) {
-      alert(`Please upload up to ${TALENT_STATS_MAX_FILES} screenshots.`);
+      alert(tr(`Please upload up to ${TALENT_STATS_MAX_FILES} screenshots.`));
     }
     setTalentStatsFiles(accepted);
   }
@@ -3873,15 +3911,15 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
       Object.entries(talent).map(([key, value]) => [key, normalizeTextField(value, ["audience", "statsSummary", "whyWeard", "notes"].includes(key) ? 3000 : 300)])
     );
     if (!safeTalent.name || !safeTalent.email || !safeTalent.primaryProfile || !safeTalent.category) {
-      alert("Please complete name, email, a primary social profile, and category.");
+      alert(tr("Please complete name, email, a primary social profile, and category."));
       return;
     }
     if (!isValidEmail(safeTalent.email)) {
-      alert("Please enter a valid email address.");
+      alert(tr("Please enter a valid email address."));
       return;
     }
     if (![safeTalent.primaryProfile, safeTalent.ig, safeTalent.tt, safeTalent.other].every(isValidHttpUrl)) {
-      alert("Please use secure https:// links for social profiles.");
+      alert(tr("Please use secure https:// links for social profiles."));
       return;
     }
     setTalentNotice("");

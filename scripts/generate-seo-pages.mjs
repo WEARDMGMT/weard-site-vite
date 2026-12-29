@@ -2,6 +2,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { execSync } from "node:child_process";
 import { ASIANCY_COPY, ASIANCY_LANGS } from "../src/weard/asiancy-i18n.js";
+import { SITE_META } from "../src/i18n/meta.js";
+import { getMessages } from "../src/i18n/messages.js";
+import { SITE_LOCALES, withLocale } from "../src/i18n/routes.js";
+import { createTranslator } from "../src/i18n/translate.js";
 
 const origin = "https://weardmgmt.com";
 const pages = [
@@ -56,9 +60,10 @@ const creatorHtml = (c) => {
     + `<h2>More WEARD creators</h2><ul>${share.filter((o) => o.slug !== c.slug).map((o) => `<li><a href="/creators/${o.slug}">${escapeHtml(o.name)}</a></li>`).join("")}</ul>`;
 };
 // Structured data Google reads for creator name searches: a profile page about a Person.
-const creatorJsonLd = (c) => {
+const creatorJsonLd = (c, locale = "en") => {
+  const t = createTranslator(getMessages(locale));
   const s = stats[c.slug] || {};
-  const url = `${origin}/creators/${c.slug}`;
+  const url = `${origin}${withLocale(`/creators/${c.slug}`, locale)}`;
   const sameAs = [c.instagram && `https://www.instagram.com/${c.instagram}/`, c.tiktok && `https://www.tiktok.com/@${c.tiktok}`, c.youtube, c.facebook].filter(Boolean);
   // Couples and families are an Organization; entityName is the person behind a brand-style account name.
   const isPerson = c.entityType !== "Organization";
@@ -70,7 +75,8 @@ const creatorJsonLd = (c) => {
         "@type": "ProfilePage",
         "@id": `${url}#page`,
         url,
-        name: `${c.name} | WEARD Creator Roster`,
+        name: `${c.name} | ${t("WEARD Creator Roster")}`,
+        inLanguage: SITE_LOCALES.find((l) => l.code === locale).htmlLang,
         dateModified: lastUpdated,
         isPartOf: { "@id": `${origin}/#website` },
         mainEntity: {
@@ -78,9 +84,9 @@ const creatorJsonLd = (c) => {
           "@id": `${url}#${isPerson ? "person" : "organization"}`,
           name: c.entityName || c.name,
           alternateName: c.entityName ? [c.name, c.handle] : c.handle,
-          description: bioFor(c.name) || c.summary,
+          description: t(bioFor(c.name) || c.summary),
           image: `${origin}${c.image}`,
-          ...(isPerson ? { jobTitle: `${c.category} creator`, memberOf: { "@id": `${origin}/#organization` } } : {}),
+          ...(isPerson ? { jobTitle: locale === "en" ? `${c.category} creator` : `${t(c.category)}${t("creator")}`, memberOf: { "@id": `${origin}/#organization` } } : {}),
           url,
           sameAs,
           agentInteractionStatistic: [counter("Instagram", s.instagram_followers), counter("TikTok", s.tiktok_followers), counter("YouTube", s.youtube_subscribers, "subscribers"), counter("Facebook", s.facebook_followers)].filter(Boolean),
@@ -89,8 +95,8 @@ const creatorJsonLd = (c) => {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
-          { "@type": "ListItem", position: 2, name: "Roster", item: `${origin}/roster` },
+          { "@type": "ListItem", position: 1, name: t("Home"), item: `${origin}${withLocale("/", locale)}` },
+          { "@type": "ListItem", position: 2, name: t("Roster"), item: `${origin}${withLocale("/roster", locale)}` },
           { "@type": "ListItem", position: 3, name: c.name, item: url },
         ],
       },
@@ -100,8 +106,8 @@ const creatorJsonLd = (c) => {
 };
 const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replaceAll("<", "\\u003c")}</script>`;
 // Page type for About and Contact, and the full creator list for the roster.
-const pageJsonLd = (path, title) => {
-  const url = `${origin}/${path}`;
+const pageJsonLd = (path, title, locale = "en") => {
+  const url = `${origin}${withLocale(`/${path}`, locale)}`;
   const type = { about: "AboutPage", contact: "ContactPage", roster: "CollectionPage" }[path];
   if (!type) return "";
   return jsonLd({
@@ -109,11 +115,11 @@ const pageJsonLd = (path, title) => {
     "@id": `${url}#page`,
     url,
     name: title,
-    inLanguage: "en-GB",
+    inLanguage: SITE_LOCALES.find((l) => l.code === locale).htmlLang,
     dateModified: lastUpdated,
     isPartOf: { "@id": `${origin}/#website` },
     about: { "@id": `${origin}/#organization` },
-    ...(path === "roster" ? { mainEntity: { "@type": "ItemList", numberOfItems: share.length, itemListElement: share.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: `${origin}/creators/${c.slug}`, name: c.name })) } } : {}),
+    ...(path === "roster" ? { mainEntity: { "@type": "ItemList", numberOfItems: share.length, itemListElement: share.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: `${origin}${withLocale(`/creators/${c.slug}`, locale)}`, name: c.name })) } } : {}),
   });
 };
 const fallback = (inner) => `<div id="root"><div class="seo-fallback">${navHtml}<main>${inner}</main>${footerHtml}</div></div>`;
@@ -123,10 +129,14 @@ const write = async (file, html) => {
   await writeFile(file, html);
 };
 
+// Tells Google which English, Simplified and Traditional pages are the same page.
+const siteHreflang = (path) => [...SITE_LOCALES, { code: "en", htmlLang: "x-default" }]
+  .map((l) => `<link rel="alternate" hreflang="${l.htmlLang}" href="${origin}${withLocale(path, l.code)}" />`).join("\n    ");
+
 // Home page: keep its own meta, add content and links.
 const homeHtml = template.replace('<div id="root"></div>', fallback(
   `<h1>WEARD Management: creator talent management, UK and Asia</h1><p>WEARD is a highly curated, culturally fluent talent company representing distinctive creators and building brand partnerships across the UK and Asia.</p>${rosterLinks}`
-));
+)).replace("</head>", `${siteHreflang("/")}\n  </head>`);
 await write("dist/index.html", homeHtml);
 // Business-card QR code address: the home page (its canonical tag still points to /), served directly
 // instead of through the 404 redirect.
@@ -161,9 +171,54 @@ for (const [path, title, description, body, card] of [...pages, ...creators]) {
   if (creator) html = html.replace("</head>", `${creatorJsonLd(creator)}\n  </head>`);
   const pageLd = pageJsonLd(path, title);
   if (pageLd) html = html.replace("</head>", `${pageLd}\n  </head>`);
+  if (path !== "asiancy") html = html.replace("</head>", `${siteHreflang(`/${path}`)}\n  </head>`);
   // Written as dist/<path>.html (not <path>/index.html): GitHub Pages then serves /about directly,
   // matching the canonical tag and sitemap, instead of 301-redirecting to /about/.
   await write(join("dist", `${path}.html`), html);
+}
+
+// Simplified and Traditional Chinese versions of every page except Asiancy (built below).
+for (const { code: locale, htmlLang } of SITE_LOCALES.filter((l) => l.code !== "en")) {
+  const t = createTranslator(getMessages(locale));
+  const at = (path) => withLocale(path, locale);
+  const e = (text) => escapeHtml(t(text));
+  const nav = `<nav aria-label="${e("Primary")}">${[["/", "Home"], ["/about", "About Us"], ["/roster", "Roster"], ["/asiancy", "Asiancy"], ["/contact", "Contact"]].map(([path, label]) => `<a href="${at(path)}">${e(label)}</a>`).join(" ")}</nav>`;
+  const footer = `<footer><p><a href="${at("/contact")}">${e("Contact")}</a> · <a href="${at("/privacy")}">${e("Privacy")}</a> · <a href="${at("/terms")}">${e("Terms")}</a> · <a href="mailto:info@weardmgmt.com">info@weardmgmt.com</a></p><p>© WEARD Management Limited</p></footer>`;
+  const list = `<h2>${e("Roster")}</h2><ul>${share.map((c) => `<li><a href="${at(`/creators/${c.slug}`)}">${escapeHtml(c.name)}</a>：${e(c.category)}。${e(c.summary)}</li>`).join("")}</ul>`;
+  const build = async (path, { title, description, body, image, alt, type, ld }) => {
+    const url = `${origin}${at(path)}`;
+    const attr = (html, name, value) => html.replace(new RegExp(`(<meta\\s+(?:property|name)="${name}"\\s+content=")[^"]*("\\s*/?>)`, "s"), (_, a, b) => `${a}${escapeHtml(value)}${b}`);
+    let html = template
+      .replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`)
+      .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
+      .replace(/(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${url}$2`)
+      .replace('<div id="root"></div>', () => `<div id="root"><div class="seo-fallback">${nav}<main>${body}</main>${footer}</div></div>`);
+    const social = { description, "og:title": title, "og:description": description, "og:url": url, "twitter:title": title, "twitter:description": description };
+    if (image) Object.assign(social, { "og:image": image, "twitter:image": image, "og:image:alt": alt, "twitter:image:alt": alt, "og:type": type });
+    for (const [name, value] of Object.entries(social)) html = attr(html, name, value);
+    html = html.replace("</head>", () => `${siteHreflang(path)}\n    ${ld || ""}\n  </head>`);
+    const file = join("dist", `${at(path).slice(1)}.html`);
+    await write(file, html);
+    // /zh-hans is both a page and a folder; the copy inside the folder covers either way of serving it.
+    if (path === "/") await write(join("dist", at(path).slice(1), "index.html"), html);
+  };
+  const meta = SITE_META[locale];
+  await build("/", { ...meta.home, body: `<h1>${escapeHtml(meta.home.title)}</h1><p>${escapeHtml(meta.home.description)}</p>${list}` });
+  for (const path of ["about", "roster", "contact", "privacy", "terms"]) {
+    const { title, description } = meta[path];
+    await build(`/${path}`, { title, description, ld: pageJsonLd(path, title, locale), body: `<h1>${escapeHtml(title.split(" | ")[0])}</h1><p>${escapeHtml(description)}</p>${["about", "roster"].includes(path) ? list : ""}` });
+  }
+  for (const c of share) {
+    const s = stats[c.slug] || {};
+    const reach = [["Instagram", s.instagram_followers], ["TikTok", s.tiktok_followers], ["YouTube", s.youtube_subscribers]].filter(([, n]) => n);
+    await build(`/creators/${c.slug}`, {
+      title: `${c.name} | ${t("WEARD Creator Roster")}`,
+      description: `${c.name}（${c.handle}）：${t(c.summary)}由 WEARD Management 代理。`,
+      image: `${origin}/og/${c.slug}.jpg`, alt: `${c.name}, WEARD Management`, type: "profile",
+      ld: creatorJsonLd(c, locale),
+      body: `<article><h1>${escapeHtml(c.name)}</h1><p>${e(c.category)}（${escapeHtml(c.handle)}）</p><p>${e(bioFor(c.name) || c.summary)}</p><ul>${reach.map(([p, n]) => `<li>${p}：${compact(n)}</li>`).join("")}</ul><p><a href="${at("/contact")}">${e("Contact")}</a> · <a href="${at("/roster")}">${e("Roster")}</a></p></article>`,
+    });
+  }
 }
 
 // Asiancy in each language: /asiancy (English) plus /<lang>/asiancy, each with its own title,
@@ -194,7 +249,13 @@ for (const l of ASIANCY_LANGS) {
     .replace(/(<meta\s+property="og:url"\s+content=")[^"]*("\s*\/?>)/, `$1${url}$2`)
     .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*("\s*\/?>)/, `$1${escapeHtml(t.metaTitle)}$2`)
     .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*("\s*\/?>)/s, `$1${escapeHtml(t.metaDescription)}$2`)
-    .replace('<div id="root"></div>', fallback(inner));
+    .replace('<div id="root"></div>', () => {
+      // Chinese Asiancy pages link to the Chinese versions of the other pages.
+      const page = fallback(inner);
+      if (!SITE_LOCALES.some((o) => o.code === l.code && o.code !== "en")) return page;
+      const tl = createTranslator(getMessages(l.code));
+      return page.replace(/<a href="(\/(?:about|roster|contact|privacy|terms)?)">([^<]*)<\/a>/g, (_, href, text) => `<a href="${withLocale(href, l.code)}">${tl(text)}</a>`);
+    });
   // FAQ structured data (English page only, where the FAQ exists) so search and AI tools can quote it.
   const faqLd = t.faq ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: t.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }).replaceAll("<", "\\u003c")}</script>\n  ` : "";
   const serviceLd = jsonLd({
@@ -215,8 +276,9 @@ for (const l of ASIANCY_LANGS) {
 const sitemapUrl = (path, freq, priority) => `  <url>\n    <loc>${origin}${path}</loc>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
 const sitemap = (await readFile("dist/sitemap.xml", "utf8")).replace(/[ \t]*<url>\s*<loc>[^<]*\/creators\/[^<]*<\/loc>[\s\S]*?<\/url>\n?/g, "");
 const creatorUrls = share.map((c) => sitemapUrl(`/creators/${c.slug}`, "monthly", "0.6")).join("");
+const chineseUrls = SITE_LOCALES.filter((l) => l.code !== "en").flatMap((l) => ["/", "/about", "/roster", "/contact", "/privacy", "/terms", ...share.map((c) => `/creators/${c.slug}`)].map((path) => sitemapUrl(withLocale(path, l.code), "monthly", "0.6"))).join("");
 const languageUrls = ASIANCY_LANGS.filter((l) => l.code !== "en").map((l) => sitemapUrl(l.path, "monthly", "0.7")).join("");
-await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${creatorUrls}${languageUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
+await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${creatorUrls}${languageUrls}${chineseUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
 
 // /llms.txt and /llms-full.txt: a plain-text summary of WEARD for AI tools. The creator list comes from
 // creator-share.json and the Asiancy text from asiancy-i18n.js, so both stay in step with the site.
@@ -241,6 +303,11 @@ await writeFile("dist/llms.txt", `# WEARD Management
 - [Creator roster](${origin}/roster): Every creator WEARD represents.
 - [Asiancy](${origin}/asiancy): UK–Asia influencer marketing and UK launch campaigns for Asian brands.
 - [Contact](${origin}/contact): Brand campaign enquiries and creator representation applications.
+
+## Full Chinese sites
+
+- [简体中文](${origin}/zh-hans): Simplified Chinese
+- [繁體中文](${origin}/zh-hant): Traditional Chinese
 
 ## Asiancy in other languages
 
