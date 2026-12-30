@@ -1,5 +1,6 @@
 // Articles (English only). Links are written as [words](address). Add one here, then run
 // scripts/make-article-cards.mjs for its link-preview picture. "published" (YYYY-MM-DD) is filled in on the day it goes live.
+// "group" is the filter it sits under on the Articles page; "stat" is the figure on its card, taken from the article.
 // "campaigns" lists the campaign pages that suggest this article at the bottom.
 export const ARTICLES = [
   {
@@ -49,6 +50,11 @@ export const ARTICLES = [
     "cta": [
       "Planning something for Lunar New Year? Let’s talk.",
       "/contact"
+    ],
+    "group": "Asia in the UK",
+    "stat": [
+      "6 Feb",
+      "Lunar New Year 2027"
     ],
     "campaigns": [],
     "published": "2026-12-30"
@@ -102,6 +108,11 @@ export const ARTICLES = [
     "cta": [
       "Meet the creators who talk about money and family life.",
       "/roster"
+    ],
+    "group": "Creators",
+    "stat": [
+      "51%",
+      "of UK adults have a budget for 2026"
     ],
     "campaigns": [
       "work-monzo",
@@ -157,6 +168,11 @@ export const ARTICLES = [
       "Launching a Korean beauty brand in the UK? Here’s how we can help.",
       "/korean-brands-uk"
     ],
+    "group": "Asia in the UK",
+    "stat": [
+      "+65%",
+      "growth in UK K-beauty sales"
+    ],
     "campaigns": [
       "work-haruharu-wonder",
       "work-yepoda"
@@ -211,6 +227,11 @@ export const ARTICLES = [
     "cta": [
       "Bringing a food or drink brand to the UK? Meet Asiancy.",
       "/asiancy"
+    ],
+    "group": "Asia in the UK",
+    "stat": [
+      "£228m",
+      "of sushi sold in the UK in 2026"
     ],
     "campaigns": [
       "work-kitchen-joy",
@@ -274,6 +295,11 @@ export const ARTICLES = [
       "Bringing a Chinese brand to the UK? Here’s how we can help.",
       "/chinese-brands-uk"
     ],
+    "group": "Asia in the UK",
+    "stat": [
+      "21.6%",
+      "of new UK cars in October 2026"
+    ],
     "campaigns": [
       "work-cars",
       "work-autotrader",
@@ -336,6 +362,11 @@ export const ARTICLES = [
     "cta": [
       "Meet the creators we represent.",
       "/roster"
+    ],
+    "group": "Creators",
+    "stat": [
+      "6",
+      "things to look for"
     ],
     "campaigns": [],
     "published": "2026-12-30"

@@ -389,7 +389,6 @@ const contactBlock = `## Contact
 - Email: info@weardmgmt.com
 - Contact page: ${origin}/contact
 - Instagram: https://www.instagram.com/weardmgmt
-- TikTok: https://www.tiktok.com/@weardmgmt
 `;
 await writeFile("dist/llms.txt", `# WEARD Management
 

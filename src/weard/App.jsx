@@ -1544,19 +1544,19 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
           : "border-black/10 bg-white/95"
       )}
     >
-      <div className={cn("max-w-7xl mx-auto px-4 flex items-center justify-between transition-all duration-300", isScrolled ? "py-2.5" : "py-3.5")}>
-        <div className="flex items-center gap-3">
-          <span className={cn("font-black tracking-widest text-xl sm:text-2xl", TEXT_GRAD)}>WEARD</span>
-          <span className="header-tag text-xs sm:text-sm uppercase tracking-[0.25em] text-neutral-600">Management</span>
+      <div className={cn("site-bar max-w-7xl mx-auto px-4 flex items-center justify-between gap-6 transition-[padding] duration-300", isScrolled ? "py-2.5" : "py-3.5")}>
+        <div className="flex shrink-0 items-center gap-3 lg:gap-2 xl:gap-3">
+          <span className={cn("font-black tracking-widest text-xl sm:text-2xl lg:text-xl xl:text-2xl", TEXT_GRAD)}>WEARD</span>
+          <span className="header-tag text-xs sm:text-sm lg:text-[11px] xl:text-sm uppercase tracking-[0.25em] lg:tracking-[0.18em] xl:tracking-[0.25em] text-neutral-600">Management</span>
         </div>
-        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-5 whitespace-nowrap" aria-label="Primary">
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-2 min-[1500px]:gap-5 whitespace-nowrap" aria-label="Primary">
           {nav.map((n) => (
             <SiteLink
               key={n.k}
               to={n.k}
               onNav={onNav}
               className={cn(
-                "rounded-full px-1.5 xl:px-3 py-1.5 text-[13px] xl:text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
+                "rounded-full px-1.5 xl:px-2.5 min-[1500px]:px-3 py-1.5 text-[13px] xl:text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
                 active === n.k
                   ? "bg-neutral-900 font-bold text-white shadow-[0_8px_20px_rgba(15,23,42,0.22)]"
                   : "text-neutral-500 hover:bg-neutral-900/5 hover:text-neutral-800"
@@ -1566,7 +1566,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
               <span className="relative inline-flex items-center">
                 {n.isNew && <span className="nav-new-badge" aria-label="New">New</span>}
                 {n.label}
-                {active === n.k && <span className="ml-2 h-1.5 w-1.5 rounded-full bg-lime-300" aria-hidden="true" />}
+                {active === n.k && <span className="ml-2 hidden h-1.5 w-1.5 rounded-full bg-lime-300 xl:block" aria-hidden="true" />}
               </span>
             </SiteLink>
           ))}
@@ -1575,7 +1575,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
             to="contact"
             onNav={onNav}
             className={cn(
-              `inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold text-white ${GRADIENT}`,
+              `inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm lg:max-xl:px-3 lg:max-xl:text-[13px] font-semibold text-white ${GRADIENT}`,
               active === "contact" && "ring-2 ring-neutral-900 ring-offset-2"
             )}
             aria-current={active === "contact" ? "page" : undefined}
@@ -2683,10 +2683,13 @@ function ArticleCards({ items, onNav, heading: Heading = "h2" }) {
       {items.map((a) => (
         <li key={a.key}>
           <SiteLink to={a.key} onNav={onNav} className="article-card">
-            <span className="asiancy-section-label">{a.category}</span>
-            <Heading>{a.title}</Heading>
-            <p>{a.lead}</p>
-            <span className="article-card__more">{minutesToRead(a)} minute read <ArrowRight size={16} aria-hidden="true" /></span>
+            <span className={cn("article-card__cover", a.group === "Creators" && "article-card__cover--creators")}><strong>{a.stat[0]}</strong> <span>{a.stat[1]}</span></span>
+            <span className="article-card__text">
+              <span className="asiancy-section-label">{a.category}</span>
+              <Heading>{a.title}</Heading>
+              <span className="article-card__lead">{a.lead}</span>
+              <span className="article-card__more">{minutesToRead(a)} minute read <ArrowRight size={16} aria-hidden="true" /></span>
+            </span>
           </SiteLink>
         </li>
       ))}
@@ -2707,8 +2710,10 @@ function SuggestedArticle({ campaign, onNav }) {
 }
 
 function ArticleIndex({ onNav }) {
+  const [group, setGroup] = useState("");
+  const shown = ARTICLES.filter((a) => !group || a.group === group);
   return (
-    <section className="dark asiancy-page culture-page market-page article-page">
+    <section className="dark asiancy-page culture-page market-page article-page article-page--index">
       <div className="asiancy-noise" aria-hidden="true" />
       <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
       <div className="asiancy-shell">
@@ -2716,7 +2721,12 @@ function ArticleIndex({ onNav }) {
           <h1>Articles.</h1>
           <p>What people in the UK are buying, eating and talking about, and what creators have to do with it.</p>
         </header>
-        <ArticleCards items={ARTICLES} onNav={onNav} />
+        <div className="article-filters" role="group" aria-label="Choose a subject">
+          {["", ...new Set(ARTICLES.map((a) => a.group))].map((g) => (
+            <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)}>{g || "All"} <small>{ARTICLES.filter((a) => !g || a.group === g).length}</small></button>
+          ))}
+        </div>
+        <ArticleCards items={shown} onNav={onNav} />
       </div>
     </section>
   );
@@ -5147,7 +5157,6 @@ function Footer({ onNav, onCookies }) {
           <SiteLink to="terms" onNav={onNav} className="underline">Terms</SiteLink>
           <button type="button" onClick={onCookies} className="underline">Cookie settings</button>
           <a href="https://www.instagram.com/weardmgmt" target="_blank" rel="noopener noreferrer" className="underline">Instagram</a>
-          <a href="https://www.tiktok.com/@weardmgmt" target="_blank" rel="noopener noreferrer" className="underline">TikTok</a>
         </div>
         {LOCALE === "en" && (
           <nav aria-label="Launching in the UK" className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400 md:col-span-3 md:justify-start">

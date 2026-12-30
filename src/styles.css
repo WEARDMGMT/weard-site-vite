@@ -1342,7 +1342,10 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .work-part .work-posts { min-width: 0; margin-top: 0; }
 .work-part .work-posts li { flex: 0 0 265px; }
 @media (max-width: 359px) { .header-tag { display: none; } }
-@media (max-width: 480px) { .profile-stats .stat-card { padding-inline: .5rem; } .profile-stats .stat-card > div:first-child { font-size: clamp(1.1rem, 6vw, 1.5rem); letter-spacing: -.02em; } }
+/* Follower boxes: figures size to the space they have, and four boxes go two by two when a row would squash them. */
+.profile-stats { container-type: inline-size; }
+.profile-stats .stat-card { padding-inline: .5rem; }
+.profile-stats .stat-card > div:first-child { font-size: clamp(1.1rem, 7.2cqi, 2.25rem); line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
 .work-card__logo--set { width: auto; max-width: 100%; gap: .9rem; align-self: flex-start; }
 .work-card__logo--set img { flex: 0 1 58px; width: 58px; min-width: 0; max-height: 30px; }
 @media (max-width: 640px) { .work-card__logo--set { gap: .6rem; padding-inline: .6rem; } .work-card__logo--set img:nth-child(n+3), .work-card__logo--set b { display: none; } }
@@ -1380,12 +1383,14 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 
 @media (min-width: 801px) { .work-cards[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
+/* The menu sits in the same place on every page, using the full width on big screens. */
+@media (min-width: 1500px) { .site-bar { max-width: min(1744px, calc(100% - 4rem)); } }
+
 /* Campaigns: less space above the title, and wide screens get wider content with four cards in a row. */
 .work-page--index .market-hero { padding-top: 0; margin-top: 0; min-height: 0; }
 @media (min-width: 1500px) {
-  .work-page--index .asiancy-shell { width: min(1680px, calc(100% - 8rem)); }
+  :is(.work-page--index, .article-page--index) .asiancy-shell { width: min(1680px, calc(100% - 8rem)); }
   .work-index .work-cards[data-count] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  body:has(.work-page--index) > #root header.sticky > div:first-child { max-width: min(1744px, calc(100% - 4rem)); }
 }
 
 /* Creator profiles: photo and story side by side, then full-width rows so no half is left empty */
@@ -1432,18 +1437,32 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .dark .profile-link:hover { background: #b8ff36; color: #080808; }
 @media (max-width: 640px) { .profile-links { width: 100%; margin-left: 0; margin-top: .35rem; } .profile-link--email { flex: 1; } }
 .work-hero .work-card__logo--set { width: fit-content; max-width: 100%; }
-@media (max-width: 1023px) { .profile-stats:has(> :nth-child(4)) > * { flex-basis: calc((100% - .75rem) / 2); } }
+@container (max-width: 300px) { .profile-stats .stat-card { padding-inline: .3rem; } .profile-stats .stat-card > div:last-child { font-size: .78rem; } }
+@container (max-width: 640px) { .profile-stats:has(> :nth-child(4)) > * { flex: 1 1 calc((100% - .75rem) / 2); } .profile-stats:has(> :nth-child(4)) .stat-card > div:first-child { font-size: clamp(1.5rem, 9cqi, 2.25rem); } }
 
 /* Articles */
 .article-page .asiancy-shell { padding-top: clamp(2.5rem, 5vw, 4.5rem); }
 .article-page .market-hero { padding-top: 0; }
 .article-page .market-hero h1 { margin-top: 0; }
-.article-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin: 3rem 0 0; padding: 0; list-style: none; }
+.article-page--index .asiancy-shell { padding-top: clamp(2rem, 4vw, 3.5rem); }
+.article-page--index .market-hero h1 { margin-top: 1.5rem; }
+.article-filters { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2.5rem; }
+.article-filters button { min-height: 44px; padding: 0 1.15rem; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; color: #fff; font-size: .95rem; font-weight: 700; transition: background .2s, border-color .2s; }
+.article-filters button:hover { border-color: #b8ff36; }
+.article-filters button[aria-pressed="true"] { border-color: #b8ff36; background: #b8ff36; color: #0b0b0d; }
+.article-filters button:focus-visible { outline: 2px solid #b8ff36; outline-offset: 3px; }
+.article-filters small { margin-left: .3rem; font-size: .8rem; opacity: .75; }
+.article-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
 .article-cards > li { display: flex; }
-.article-card { display: flex; flex: 1; flex-direction: column; padding: clamp(1.4rem, 3vw, 2.25rem); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; background: #151517; color: #fff; transition: border-color .2s, transform .2s; }
+.article-card { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 22px; background: #151517; color: #fff; transition: border-color .2s, transform .2s; }
 .article-card:hover { border-color: rgba(184,255,54,.7); transform: translateY(-3px); }
-.article-card :is(h2, h3) { margin-top: 1.1rem; font-size: clamp(1.45rem, 2.6vw, 2.05rem); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
-.article-card p { margin: 1rem 0 1.5rem; color: rgba(255,255,255,.72); font-size: 1.02rem; line-height: 1.6; }
+.article-card__cover { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(8.5rem, 13vw, 12.5rem); padding: 1.4rem 1.6rem; background: radial-gradient(circle at 100% 0, #38e8dc 0, #14606b 42%, #10242c 100%); }
+.article-card__cover--creators { background: radial-gradient(circle at 100% 0, #c084fc 0, #5b35b5 42%, #1d1638 100%); }
+.article-card__cover strong { font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 900; line-height: 1; letter-spacing: -.05em; }
+.article-card__cover > span { margin-top: .45rem; font-size: .95rem; font-weight: 600; line-height: 1.35; }
+.article-card__text { display: flex; flex: 1; flex-direction: column; padding: 1.5rem 1.6rem 1.6rem; }
+.article-card :is(h2, h3) { margin-top: .8rem; font-size: clamp(1.35rem, 1.9vw, 1.7rem); font-weight: 800; line-height: 1.16; letter-spacing: -.03em; text-wrap: balance; }
+.article-card__lead { margin: .85rem 0 1.4rem; color: rgba(255,255,255,.72); font-size: 1rem; line-height: 1.55; }
 .article-card__more { display: inline-flex; align-items: center; gap: .5rem; margin-top: auto; color: #b8ff36; font-size: .95rem; font-weight: 700; }
 .article-body { max-width: 720px; margin-inline: auto; }
 .article-body .asiancy-section-label { line-height: 1.6; }
@@ -1460,6 +1479,9 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .article-more > h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; letter-spacing: -.04em; }
 .article-more .article-cards { margin-top: 1.75rem; }
 .article-page a:focus-visible { outline: 2px solid #b8ff36; outline-offset: 3px; }
+.article-more .article-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .article-suggested .article-cards { grid-template-columns: 1fr; margin-top: 1.75rem; }
-.article-suggested .article-card p { max-width: 760px; }
-@media (max-width: 760px) { .article-cards { grid-template-columns: 1fr; } }
+.article-suggested .article-card__lead { max-width: 760px; }
+@media (min-width: 761px) { .article-suggested .article-card { flex-direction: row; } .article-suggested .article-card__cover { flex: 0 0 34%; } .article-suggested .article-card__text { padding: 2rem 2.25rem; } }
+@media (max-width: 1100px) { .article-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { :is(.article-cards, .article-more .article-cards) { grid-template-columns: 1fr; } .article-card__cover { min-height: 7.5rem; } }

@@ -1,11 +1,28 @@
 // Counts visits, article reads and clicks for the Website page in WEARD's hub. Totals only: no cookies, no visitor
-// IDs, nothing saved in the browser. Anyone who has declined cookies, or whose browser asks not to be tracked, is left out.
+// IDs, nothing saved in a visitor's browser. The team opens weardmgmt.com/?count=off once on each device to be left
+// out for good (?count=on undoes it); only that choice is remembered. Anyone who has declined cookies, or whose browser asks not to be tracked, is left out.
 const COUNTER = "https://weard-count.weard-team.workers.dev/";
+const TEAM_KEY = "weard-count";
 let first = true, lastPath = "";
+
+const teamSwitch = () => {
+  const url = new URL(window.location.href), choice = url.searchParams.get("count");
+  if (choice !== "off" && choice !== "on") return;
+  let saved = true;
+  try { if (choice === "off") window.localStorage.setItem(TEAM_KEY, "off"); else window.localStorage.removeItem(TEAM_KEY); } catch { saved = false; }
+  url.searchParams.delete("count");
+  window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  const note = document.createElement("p");
+  note.setAttribute("role", "status");
+  note.textContent = !saved ? "This browser wouldn’t save that. Try outside private browsing." : choice === "off" ? "Done. Your visits in this browser won’t be counted." : "Your visits in this browser are being counted again.";
+  Object.assign(note.style, { position: "fixed", left: "50%", top: "84px", transform: "translateX(-50%)", zIndex: "2147483000", width: "max-content", maxWidth: "calc(100vw - 32px)", padding: "14px 20px", borderRadius: "14px", background: "#b8ff36", color: "#0b0b0d", font: "700 15px/1.4 system-ui, sans-serif", boxShadow: "0 12px 40px rgba(0,0,0,.35)" });
+  document.body.append(note);
+  setTimeout(() => note.remove(), 8000);
+};
 
 const allowed = () => {
   if (!["weardmgmt.com", "www.weardmgmt.com"].includes(window.location.hostname) || navigator.webdriver || navigator.globalPrivacyControl) return false;
-  try { return window.localStorage.getItem("weard-cookie-consent") !== "declined"; } catch { return true; }
+  try { return window.localStorage.getItem("weard-cookie-consent") !== "declined" && window.localStorage.getItem(TEAM_KEY) !== "off"; } catch { return true; }
 };
 const here = () => window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
 const send = (data) => {
@@ -14,6 +31,7 @@ const send = (data) => {
 };
 
 export const countView = (found) => {
+  if (first) teamSwitch();
   const path = found ? here() : "/not-found";
   if (path === lastPath) return;
   lastPath = path;
