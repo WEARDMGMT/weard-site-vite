@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { execSync } from "node:child_process";
 import { ASIANCY_COPY, ASIANCY_LANGS } from "../src/weard/asiancy-i18n.js";
 import { MARKETS, MARKET_STEPS } from "../src/weard/markets.js";
-import { WORK } from "../src/weard/work.js";
+import { LISTED, STORIES, WORK } from "../src/weard/work.js";
 import { SITE_META } from "../src/i18n/meta.js";
 import { getMessages } from "../src/i18n/messages.js";
 import { SITE_LOCALES, withLocale } from "../src/i18n/routes.js";
@@ -58,6 +58,7 @@ const creatorHtml = (c) => {
   ].filter(Boolean).join("");
   return `<article><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(c.category)} creator (${escapeHtml(c.handle)}), represented by WEARD Management.</p>`
     + `<p>${escapeHtml(bioFor(c.name) || c.summary)}</p>${reach ? `<ul>${reach}</ul>` : ""}`
+    + (WORK.some((w) => w.creators.includes(c.slug)) ? `<h2>Brand deals</h2><ul>${WORK.filter((w) => w.creators.includes(c.slug)).map((w) => `<li><a href="${w.path}">${escapeHtml(w.brand)}: ${escapeHtml(w.title)}</a></li>`).join("")}</ul>` : "")
     + `<p><a href="/contact">Work with ${escapeHtml(c.name)}</a> · <a href="/roster">See the full roster</a></p></article>`
     + `<h2>More WEARD creators</h2><ul>${share.filter((o) => o.slug !== c.slug).map((o) => `<li><a href="/creators/${o.slug}">${escapeHtml(o.name)}</a></li>`).join("")}</ul>`;
 };
@@ -201,17 +202,19 @@ for (const m of MARKETS) {
 }
 
 // Case studies (English only): the story, results and links to the live posts.
-const WORK_INDEX = { path: "/work", metaTitle: "Influencer Marketing Case Studies | WEARD Management", metaDescription: "Explore influencer marketing campaigns and creator partnerships with Klook, Kitchen Joy, Highland Titles and Simify across the UK and Asia." };
+const WORK_INDEX = { path: "/work", metaTitle: "Influencer Marketing Case Studies | WEARD Management", metaDescription: "Explore influencer marketing campaigns and creator partnerships with Monzo, Disney, IKEA and more across the UK and Asia-Pacific." };
+const videos = (w) => (w.parts || [w]).flatMap((o) => o.posts).flatMap((p) => p.items);
 const creatorLink = (slug) => `<a href="/creators/${slug}">${escapeHtml(share.find((c) => c.slug === slug).name)}</a>`;
-for (const w of [WORK_INDEX, ...WORK]) {
+for (const w of [WORK_INDEX, ...WORK, ...STORIES]) {
   const url = `${origin}${w.path}`;
   const inner = w === WORK_INDEX
-    ? `<h1>Our work</h1><p>${escapeHtml(w.metaDescription)}</p><ul>${WORK.map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a>. ${escapeHtml(o.fact.join(" "))}.</li>`).join("")}</ul>`
-    : `<p><a href="/work">Our work</a></p><h1>${escapeHtml(w.title)}</h1><p>${escapeHtml(w.intro)}</p><p>Brand: ${escapeHtml(w.brand)}. Creators: ${w.creators.map(creatorLink).join(", ")}.</p>`
+    ? `<h1>Our work</h1><p>${escapeHtml(w.metaDescription)}</p><ul>${LISTED.map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a>. ${escapeHtml(o.fact.join(" "))}.</li>`).join("")}</ul>`
+    : `<p><a href="/work">Our work</a></p><h1>${escapeHtml(w.title)}</h1><p>${escapeHtml(w.intro)}</p><p>${w.parts ? `Brands: ${w.parts.map((o) => `<a href="${o.path}">${escapeHtml(o.brand)}</a>`).join(", ")}` : `Brand: ${escapeHtml(w.brand)}`}. Creators: ${w.creators.map(creatorLink).join(", ")}.</p>`
       + `<h2>Results</h2><ul>${w.results.map(([n, label]) => `<li>${escapeHtml(n)} ${escapeHtml(label)}</li>`).join("")}</ul><p>${escapeHtml(w.note)}</p>`
-      + `<h2>${escapeHtml(w.headline)}</h2>${w.did.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}`
-      + `<h2>Videos</h2><ul>${w.posts.flatMap((p) => p.items).map((p) => `<li>${escapeHtml(p.label)}: ${p.links.map((l) => `<a href="${l.url}" rel="noopener">${l.platform}</a>, ${l.views} views`).join("; ")}</li>`).join("")}</ul>`
-      + `<h2>More work</h2><ul>${WORK.filter((o) => o !== w).map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a></li>`).join("")}</ul>`;
+      + (w.parts ? w.parts.map((o) => `<h2>${escapeHtml(o.title)}</h2>${o.did.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}`).join("") : `<h2>${escapeHtml(w.headline)}</h2>${w.did.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}`)
+      + (w.brands ? `<h2>Brand by brand</h2><ul>${w.brands.map(([b, , v, text]) => `<li>${escapeHtml(b)}: ${v} views. ${escapeHtml(text)}</li>`).join("")}</ul>` : "")
+      + (videos(w).length ? `<h2>Videos</h2><ul>${videos(w).map((p) => `<li>${escapeHtml(p.label)}: ${p.links.map((l) => `<a href="${l.url}" rel="noopener">${l.platform}</a>, ${l.views} views`).join("; ")}</li>`).join("")}</ul>` : "")
+      + `<h2>More work</h2><ul>${LISTED.filter((o) => o !== w).map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a></li>`).join("")}</ul>`;
   let html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(w.metaTitle)}</title>`)
     .replace(/(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${url}$2`)
@@ -325,7 +328,7 @@ const sitemap = (await readFile("dist/sitemap.xml", "utf8")).replace(/[ \t]*<url
 const creatorUrls = share.map((c) => sitemapUrl(`/creators/${c.slug}`, "monthly", "0.6")).join("");
 const chineseUrls = SITE_LOCALES.filter((l) => l.code !== "en").flatMap((l) => ["/", "/about", "/roster", "/contact", "/privacy", "/terms", ...share.map((c) => `/creators/${c.slug}`)].map((path) => sitemapUrl(withLocale(path, l.code), "monthly", "0.6"))).join("");
 const languageUrls = ASIANCY_LANGS.filter((l) => l.code !== "en").map((l) => sitemapUrl(l.path, "monthly", "0.7")).join("");
-await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${[WORK_INDEX, ...WORK, ...MARKETS].map((m) => sitemapUrl(m.path, "monthly", "0.8")).join("")}${creatorUrls}${languageUrls}${chineseUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
+await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${[WORK_INDEX, ...WORK, ...STORIES, ...MARKETS].map((m) => sitemapUrl(m.path, "monthly", "0.8")).join("")}${creatorUrls}${languageUrls}${chineseUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
 
 // /llms.txt and /llms-full.txt: a plain-text summary of WEARD for AI tools. The creator list comes from
 // creator-share.json and the Asiancy text from asiancy-i18n.js, so both stay in step with the site.

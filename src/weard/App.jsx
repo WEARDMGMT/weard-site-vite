@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
 import { MARKETS, MARKET_STEPS, marketFromPath } from "./markets.js";
-import { STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
+import { LISTED, STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
 import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n.js";
 import { HTML_LANG, LOCALE, localPath, tr } from "../i18n/index.js";
 import { SITE_META } from "../i18n/meta.js";
@@ -1229,7 +1229,7 @@ useEffect(() => {
           "Asiancy is WEARD’s UK–Asia market capability, connecting APAC brands, British audiences, and Asian diaspora communities through culture-first influencer marketing.",
       },
       ...Object.fromEntries(MARKETS.map((m) => [m.key, { title: m.metaTitle, description: m.metaDescription }])),
-      work: { title: "Influencer Marketing Case Studies | WEARD Management", description: "Explore influencer marketing campaigns and creator partnerships with Klook, Kitchen Joy, Highland Titles and Simify across the UK and Asia." },
+      work: { title: "Influencer Marketing Case Studies | WEARD Management", description: "Explore influencer marketing campaigns and creator partnerships with Monzo, Disney, IKEA and more across the UK and Asia-Pacific." },
       ...Object.fromEntries([...WORK, ...STORIES].map((w) => [w.key, { title: w.metaTitle, description: w.metaDescription }])),
       "not-found": {
         title: "Page Not Found | WEARD Management",
@@ -2149,10 +2149,10 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
           </div>
         </div>
       </div>
-      {LOCALE === "en" && WORK.some((w) => w.creators.includes(creatorSlug(creator))) && (
+      {LOCALE === "en" && LISTED.some((w) => w.creators.includes(creatorSlug(creator))) && (
         <section className="work-block work-block--profile" aria-labelledby="profile-work">
           <h2 id="profile-work">Selected work</h2>
-          <WorkCards items={WORK.filter((w) => w.creators.includes(creatorSlug(creator))).slice(0, 3)} onNav={(k) => window.weardNav?.(k)} />
+          <WorkCards items={LISTED.filter((w) => w.creators.includes(creatorSlug(creator))).slice(0, 3)} onNav={(k) => window.weardNav?.(k)} />
         </section>
       )}
       {onJoin && (
@@ -2223,6 +2223,14 @@ function MarketLinks({ onNav, current, title }) {
 // Wording lives in work.js.
 function WorkClip({ work }) {
   const ref = useRef(null);
+  const [near, setNear] = useState(false);
+  // The still loads as the card comes close, so a long page stays light.
+  useEffect(() => {
+    if (!ref.current) return undefined;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "500px" });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
   // Plays only while on screen, and never for people who ask for less motion.
   useEffect(() => {
     const v = ref.current;
@@ -2232,7 +2240,7 @@ function WorkClip({ work }) {
     return () => io.disconnect();
   }, []);
   return work.loop
-    ? <video ref={ref} src={work.loop} poster={work.cardImage || work.image} muted loop playsInline preload="none" aria-hidden="true" />
+    ? <video ref={ref} src={work.loop} poster={near ? work.cardImage || work.image : undefined} muted loop playsInline preload="none" aria-hidden="true" />
     : <img src={work.cardImage || work.image} alt="" loading="lazy" decoding="async" />;
 }
 
@@ -2245,7 +2253,7 @@ const playOne = (e) => document.querySelectorAll(".work-page .work-hero video, .
 
 function WorkIndex({ onNav }) {
   const [category, setCategory] = useState("");
-  const items = category ? WORK.filter((w) => w.category === category) : WORK;
+  const items = category ? LISTED.filter((w) => w.category === category) : LISTED;
   return (
     <section className="dark asiancy-page culture-page market-page work-page">
       <div className="asiancy-noise" aria-hidden="true" />
@@ -2255,11 +2263,11 @@ function WorkIndex({ onNav }) {
           <h1>Our work.</h1>
           <p>Campaigns by WEARD creators, with the videos and links to the live posts.</p>
         </header>
-        {WORK.length > 6 && <div className="work-filter" role="group" aria-label="Filter by category">
-          {["", ...WORK_CATEGORIES.filter((c) => WORK.some((w) => w.category === c))].map((c) => (
+        <div className="work-filter" role="group" aria-label="Filter by category">
+          {["", ...WORK_CATEGORIES.filter((c) => LISTED.some((w) => w.category === c))].map((c) => (
             <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>{c || "All"}</button>
           ))}
-        </div>}
+        </div>
         {STORIES.filter((s) => s.category === category).map((s) => (
           <SiteLink key={s.key} to={s.key} onNav={onNav} className="market-button">See the full eSIM story <ArrowRight size={16} aria-hidden="true" /></SiteLink>
         ))}
@@ -2405,7 +2413,7 @@ function PostSlider({ work, stage, items }) {
 function WorkPage({ work, onNav }) {
   const names = work.creators.map((slug) => creatorFor(slug).name).join(" and ");
   const i = WORK.indexOf(work);
-  const others = [...WORK.slice(i + 1), ...WORK.slice(0, i)].slice(0, 3);
+  const others = [...WORK.slice(i + 1), ...WORK.slice(0, i)].filter((w) => !w.unlisted).slice(0, 3);
   return (
     <section className="dark asiancy-page culture-page market-page work-page">
       <div className="asiancy-noise" aria-hidden="true" />
@@ -2469,7 +2477,7 @@ function WorkPage({ work, onNav }) {
 // Several smaller campaigns told as one. `at` is the brand whose card was clicked.
 function StoryPage({ story, at, onNav }) {
   const { parts } = story;
-  const others = WORK.filter((w) => !parts.includes(w)).slice(0, 3);
+  const others = LISTED.filter((w) => !parts.includes(w)).slice(0, 3);
   useEffect(() => {
     // After the page has faded in and the site has finished its own scroll to the top.
     if (!parts.some((w) => w.key === at)) return undefined;
@@ -2575,11 +2583,11 @@ function MarketPage({ market, onNav }) {
           </div>
         </section>
 
-        {WORK.some((w) => w.markets.includes(market.key)) && (
+        {LISTED.some((w) => w.markets.includes(market.key)) && (
           <section className="work-block" aria-labelledby="market-work">
             <p className="asiancy-section-label">Selected work</p>
             <h2 id="market-work">See it in action.</h2>
-            <WorkCards items={WORK.filter((w) => w.markets.includes(market.key))} onNav={onNav} />
+            <WorkCards items={LISTED.filter((w) => w.markets.includes(market.key))} onNav={onNav} />
           </section>
         )}
 
@@ -2857,8 +2865,8 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
           <div className="work-home__inner">
             <p className="asiancy-section-label">Selected work</p>
             <h2 id="home-work">Campaigns we’re proud of.</h2>
-            <WorkCards items={WORK.slice(0, 6)} onNav={onNav} />
-            {WORK.length > 3 && (
+            <WorkCards items={LISTED.slice(0, 6)} onNav={onNav} />
+            {LISTED.length > 6 && (
               <SiteLink to="work" onNav={onNav} className="market-button">See all our work <ArrowRight size={16} aria-hidden="true" /></SiteLink>
             )}
           </div>
