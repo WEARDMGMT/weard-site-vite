@@ -290,7 +290,7 @@ body.weard-loading {
 .about-page .mt-12 > p { color: rgba(255,255,255,.55); }
 .about-page .mt-12 button { border-color: rgba(255,255,255,.18); border-radius: 0; }
 @media (max-width: 720px) {
-  .about-hero h1 { margin-top: 5rem; }
+  .about-hero h1 { margin-top: 5rem; font-size: clamp(2.2rem,11.6vw,6rem); }
   .about-hero__footer, .about-final { align-items: flex-start; flex-direction: column; }
   .about-hero__mark { display: none; }
   .about-manifesto { grid-template-columns: 1fr; padding: 4rem 0; }
@@ -298,7 +298,7 @@ body.weard-loading {
   .about-pillars-intro, .about-approach, .about-pillar { grid-template-columns: 1fr; gap: 1.5rem; }
   .about-pillars-intro > .about-label, .about-pillars-intro > div, .about-dragon-nod { grid-column: auto; grid-row: auto; }
   .about-dragon-nod { order: 3; width: 76px; }
-  .about-pillars-intro h2, .about-approach h2 { font-size: clamp(2.6rem,13vw,4.2rem); }
+  .about-pillars-intro h2, .about-approach h2 { font-size: clamp(2rem,10.6vw,4.2rem); }
   .about-pillar h3 { font-size: clamp(2.2rem,11vw,3.5rem); }
   .about-capabilities span:nth-child(n) { padding-inline: 0; }
 }
@@ -1180,6 +1180,10 @@ body.weard-loading {
 .profile-join a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem 1.1rem; border-radius: 999px; background: #d9f24a; color: rgb(23 23 23); font-weight: 700; font-size: .9rem; }
 .profile-join a:hover { background: #e6fa6b; }
 .has-shortlist .scroll-top-btn { bottom: 5.5rem; }
+@media (max-width: 767px) {
+  .scroll-top-btn { bottom: 5.5rem; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .scroll-top-btn__text { display: none; }
+}
 @media (max-width: 640px) { .has-shortlist .scroll-top-btn { bottom: 9.5rem; } }
 .roster-reach dd { white-space: nowrap; }
 @media (max-width: 480px) { .roster-reach dd { font-size: 1.2rem; } }
@@ -1419,3 +1423,13 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .asiancy-page .asiancy-actions .is-main { border-color: #b8ff36; background: #b8ff36; color: #080808; }
 .asiancy-page .asiancy-actions .is-main:hover { background: #d2ff7d; border-color: #d2ff7d; }
 .asiancy-cta .asiancy-actions { flex-shrink: 0; margin-top: 0; }
+.profile-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-left: auto; }
+.profile-link { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; width: 54px; height: 54px; border-radius: 999px; background: #0a0a0a; color: #fff; transition: background .2s, color .2s; }
+.profile-link:hover { background: #b8ff36; color: #080808; }
+.profile-link:focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; }
+.profile-link--email { width: auto; padding: 0 1.35rem; font-size: 1.05rem; font-weight: 700; white-space: nowrap; }
+.dark .profile-link { background: #fff; color: #0a0a0a; }
+.dark .profile-link:hover { background: #b8ff36; color: #080808; }
+@media (max-width: 640px) { .profile-links { width: 100%; margin-left: 0; margin-top: .35rem; } .profile-link--email { flex: 1; } }
+.work-hero .work-card__logo--set { width: fit-content; max-width: 100%; }
+@media (max-width: 1023px) { .profile-stats:has(> :nth-child(4)) > * { flex-basis: calc((100% - .75rem) / 2); } }

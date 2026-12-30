@@ -196,7 +196,7 @@ export const ALL_WORK = [
     // Results only: Sophia was 17 in all of these videos, so no clips, stills or links to them.
     // The picture is from November 2026.
     key: "work-fashion", path: "/work/fashion", category: "Fashion", brand: "Fashion",
-    image: "/media/creators/sophia/sophia-poster-v2.jpg", loop: "/media/creators/sophia/sophia-hover-v2.mp4",
+    image: "/media/creators/sophia/sophia-poster-v2.jpg", video: "/media/creators/sophia/sophia-hover-v2.mp4", loop: "/media/creators/sophia/sophia-hover-v2.mp4",
     creators: [SOPHIA], markets: [],
     title: "Six fashion brands, one creator",
     fact: ["21.9M", "views across 13 videos"],
@@ -210,7 +210,7 @@ export const ALL_WORK = [
       "Every video was kept simple: one outfit, one song and a few seconds to see how it looks in real life.",
     ],
     results: [["21.9M", "views across TikTok and Instagram"], ["6", "fashion brands"], ["3", "campaigns with Tiger Mist"]],
-    note: `${AS_OF} The picture is from a later video.`,
+    note: `${AS_OF} The video at the top is a more recent one.`,
     brands: [
       ["Tiger Mist", "/media/logos/tiger-mist.png", "13.6M", "Three campaigns."],
       ["Showpo", "/media/logos/showpo-wordmark.svg", "4.5M", "One dress, three videos."],
@@ -432,6 +432,47 @@ export const ALL_WORK = [
       post("More freedom for them, peace of mind for us", OTF, "20 Nov 2026", "Df-MC6utp1H", ig("12.3K", "Df-MC6utp1H")),
       post("Not ringing every ten minutes", ROB, "27 Nov 2026", "DgPmCdjNJbg", ig("88.2K", "DgPmCdjNJbg")),
       post("Don’t forget my chocolate", SUMIN, "27 Nov 2026", "DgP1oAKOTYa", ig("46K", "DgP1oAKOTYa")),
+    ] }],
+  },
+  {
+    key: "work-surfshark", path: "/work/surfshark", category: "Money & apps", brand: "Surfshark",
+    logo: "/media/logos/surfshark.svg", image: "/media/work/surfshark.jpg", video: "/media/work/posts/DWgF-0ijSCF.mp4", loop: "/media/work/surfshark-loop.mp4",
+    creators: [ROB, SUMIN], markets: [],
+    title: "One couple, two very British flight searches",
+    fact: ["215K", "views across two Reels"],
+    metaTitle: "Surfshark VPN Influencer Campaign | WEARD",
+    metaDescription: "How Very British Problems and Very British Korean turned booking a holiday into two funny Reels for Surfshark VPN, with WEARD Management.",
+    intro: "Rob and Sumin both had flights to book. Surfshark came along for the search, and for the trip.",
+    headline: "Whispering, so the phone doesn’t hear",
+    did: [
+      "On Very British Problems, Rob is wrapped in a scarf at the kitchen table, looking for some sun in Spain. His Reel reached 157K views.",
+      "On Very British Korean, he’s trying not to let his phone know they’re flying to South Korea. That one added 58.1K.",
+      "A VPN can be hard to make interesting. Here it’s part of a joke anyone who has booked a holiday will know.",
+    ],
+    results: [["215K", "views across two Reels"], ["2", "creators"], ["157K", "views on Rob’s Reel"]],
+    posts: [{ stage: "Watch both", items: [
+      post("Time for a cheap holiday", ROB, "30 Mar 2026", "DWgF-0ijSCF", ig("157K", "DWgF-0ijSCF")),
+      post("How we trick our phone", SUMIN, "30 Mar 2026", "DWgBpFQjMZI", ig("58.1K", "DWgBpFQjMZI")),
+    ] }],
+  },
+  {
+    key: "work-amazon", path: "/work/amazon", unlisted: true, category: "Home & family", brand: "Amazon",
+    logo: "/media/logos/amazon.png", image: "/media/work/amazon.jpg", video: "/media/work/posts/DR9Tto6jbGg.mp4", loop: "/media/work/amazon-loop.mp4",
+    creators: [OTF], markets: [],
+    title: "The best toy was the box it came in",
+    fact: ["2", "Christmas Reels"],
+    metaTitle: "Amazon Toys We Love Family Influencer Campaign | WEARD",
+    metaDescription: "How The Olive Tree Family brought Amazon UK’s Toys We Love 2025 list to life at Christmas, with WEARD Management.",
+    intro: "The Olive Tree Family picked their favourites from Amazon UK’s Toys We Love 2025 list. Then they kept the boxes.",
+    headline: "Meet the Superblocks",
+    did: [
+      "First, the family opened two toys from the list: a LEGO party game and a set of wooden Numberblocks.",
+      "Two weeks later they made their own giant version from cardboard boxes, with faces drawn on by the children.",
+    ],
+    results: [["2", "Reels"], ["19.3K", "views on Instagram"]],
+    posts: [{ stage: "Watch both", items: [
+      post("Our favourites from the list", OTF, "22 Nov 2025", "DRWsO3vjWvz", ig("11.5K", "DRWsO3vjWvz")),
+      post("We made giant Superblocks", OTF, "7 Dec 2025", "DR9Tto6jbGg", ig("7.8K", "DR9Tto6jbGg")),
     ] }],
   },
   {

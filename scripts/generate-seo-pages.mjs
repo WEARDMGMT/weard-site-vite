@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { execSync } from "node:child_process";
@@ -45,18 +46,21 @@ const bioFor = (name) => {
   const match = at < 0 ? null : rosterBlock.slice(at).match(/bio:\s*"((?:[^"\\]|\\.)*)"/);
   return match ? JSON.parse(`"${match[1]}"`) : "";
 };
+// "Comedy" becomes "Comedy creator"; "Actress & creator" already says it.
+const asCreator = (category) => (/creator$/i.test(category) ? category : `${category} creator`);
 const compact = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
-const navHtml = `<nav aria-label="Primary"><a href="/">Home</a> <a href="/about">About Us</a> <a href="/roster">Roster</a> <a href="/asiancy">Asiancy</a> <a href="/contact">Contact</a></nav>`;
+const navHtml = `<nav aria-label="Primary"><a href="/">Home</a> <a href="/about">About Us</a> <a href="/roster">Roster</a> <a href="/work">Campaigns</a> <a href="/asiancy">Asiancy</a> <a href="/contact">Contact</a></nav>`;
 const rosterLinks = `<h2>Our creators</h2><ul>${share.map((c) => `<li><a href="/creators/${c.slug}">${escapeHtml(c.name)}</a>: ${escapeHtml(c.category)}. ${escapeHtml(c.summary)}</li>`).join("")}</ul>`;
-const footerHtml = `<footer><p><a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:info@weardmgmt.com">info@weardmgmt.com</a></p><p>© WEARD Management Limited</p></footer>`;
+const footerHtml = `<footer><p><a href="/work">Campaigns</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:info@weardmgmt.com">info@weardmgmt.com</a></p><p>© WEARD Management Limited</p></footer>`;
 const creatorHtml = (c) => {
   const s = stats[c.slug] || {};
   const reach = [
     s.instagram_followers && `<li><a href="https://www.instagram.com/${c.instagram}/" rel="noopener">Instagram</a>: ${compact(s.instagram_followers)} followers</li>`,
     s.tiktok_followers && `<li><a href="https://www.tiktok.com/@${c.tiktok}" rel="noopener">TikTok</a>: ${compact(s.tiktok_followers)} followers</li>`,
     s.youtube_subscribers && `<li>${c.youtube ? `<a href="${c.youtube}" rel="noopener">YouTube</a>` : "YouTube"}: ${compact(s.youtube_subscribers)} subscribers</li>`,
+    s.facebook_followers && `<li>${c.facebook ? `<a href="${c.facebook}" rel="noopener">Facebook</a>` : "Facebook"}: ${compact(s.facebook_followers)} followers</li>`,
   ].filter(Boolean).join("");
-  return `<article><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(c.category)} creator (${escapeHtml(c.handle)}), represented by WEARD Management.</p>`
+  return `<article><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(asCreator(c.category))} (${escapeHtml(c.handle)}), represented by WEARD Management.</p>`
     + `<p>${escapeHtml(bioFor(c.name) || c.summary)}</p>${reach ? `<ul>${reach}</ul>` : ""}`
     + (WORK.some((w) => w.creators.includes(c.slug)) ? `<h2>Brand deals</h2><ul>${WORK.filter((w) => w.creators.includes(c.slug)).map((w) => `<li><a href="${w.path}">${escapeHtml(w.brand)}: ${escapeHtml(w.title)}</a></li>`).join("")}</ul>` : "")
     + `<p><a href="/contact">Work with ${escapeHtml(c.name)}</a> · <a href="/roster">See the full roster</a></p></article>`
@@ -89,7 +93,7 @@ const creatorJsonLd = (c, locale = "en") => {
           alternateName: c.entityName ? [c.name, c.handle] : c.handle,
           description: t(bioFor(c.name) || c.summary),
           image: `${origin}${c.image}`,
-          ...(isPerson ? { jobTitle: locale === "en" ? `${c.category} creator` : `${t(c.category)}${t("creator")}`, memberOf: { "@id": `${origin}/#organization` } } : {}),
+          ...(isPerson ? { jobTitle: locale === "en" ? asCreator(c.category) : /creator$/i.test(c.category) ? t(c.category) : `${t(c.category)}${t("creator")}`, memberOf: { "@id": `${origin}/#organization` } } : {}),
           url,
           sameAs,
           agentInteractionStatistic: [counter("Instagram", s.instagram_followers), counter("TikTok", s.tiktok_followers), counter("YouTube", s.youtube_subscribers, "subscribers"), counter("Facebook", s.facebook_followers)].filter(Boolean),
@@ -220,6 +224,12 @@ for (const w of [WORK_INDEX, ...WORK, ...STORIES]) {
     .replace(/(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${url}$2`)
     .replace('<div id="root"></div>', () => fallback(inner));
   const social = { description: w.metaDescription, "og:title": w.metaTitle, "og:description": w.metaDescription, "og:url": url, "twitter:title": w.metaTitle, "twitter:description": w.metaDescription };
+  // Link-preview picture, made by scripts/make-work-cards.mjs.
+  const card = `/og${w.path}.jpg`;
+  if (existsSync(`public${card}`)) {
+    const alt = w === WORK_INDEX ? "Campaigns by WEARD Management creators" : `${w.brand || w.category}: ${w.title}`;
+    Object.assign(social, { "og:image": `${origin}${card}`, "twitter:image": `${origin}${card}`, "og:image:alt": alt, "twitter:image:alt": alt });
+  }
   for (const [name, value] of Object.entries(social)) html = html.replace(new RegExp(`(<meta\\s+(?:property|name)="${name}"\\s+content=")[^"]*("\\s*/?>)`, "s"), (_, a, b) => `${a}${escapeHtml(value)}${b}`);
   const crumbs = [["Home", "/"], ["Campaigns", "/work"], ...(w === WORK_INDEX ? [] : [[w.title, w.path]])];
   const ld = jsonLd({ "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${origin}${path}` })) });
@@ -259,7 +269,7 @@ for (const { code: locale, htmlLang } of SITE_LOCALES.filter((l) => l.code !== "
   }
   for (const c of share) {
     const s = stats[c.slug] || {};
-    const reach = [["Instagram", s.instagram_followers], ["TikTok", s.tiktok_followers], ["YouTube", s.youtube_subscribers]].filter(([, n]) => n);
+    const reach = [["Instagram", s.instagram_followers], ["TikTok", s.tiktok_followers], ["YouTube", s.youtube_subscribers], ["Facebook", s.facebook_followers]].filter(([, n]) => n);
     await build(`/creators/${c.slug}`, {
       title: `${c.name} | ${t("WEARD Creator Roster")}`,
       description: `${c.name}（${c.handle}）：${t(c.summary)}由 WEARD Management 代理。`,

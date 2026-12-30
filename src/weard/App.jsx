@@ -10,7 +10,7 @@ import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n
 import { HTML_LANG, LOCALE, localPath, tr } from "../i18n/index.js";
 import { SITE_META } from "../i18n/meta.js";
 import { SITE_LOCALES, localeFromPath, stripLocale, withLocale } from "../i18n/routes.js";
-import { Instagram, Mail, ArrowRight, ArrowUpRight, ArrowUp, Menu, X, Youtube, UploadCloud, ShieldCheck, Play, Volume2 } from "lucide-react";
+import { Instagram, Mail, Facebook, ArrowRight, ArrowUpRight, ArrowUp, Menu, X, Youtube, UploadCloud, ShieldCheck, Play, Volume2 } from "lucide-react";
 // Simple TikTok icon (outline) to match lucide style
 const TikTokIcon = ({ size = 16, className = "" }) => (
   <svg
@@ -59,13 +59,13 @@ const ScrollToTopButton = ({ elevated = false }) => {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`scroll-top-btn fixed right-4 z-40 inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm font-semibold text-neutral-800 shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900/90 dark:text-neutral-100 dark:hover:bg-neutral-900 sm:right-6 ${
+      className={`scroll-top-btn fixed right-4 z-20 inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/90 px-4 py-2 text-sm font-semibold text-neutral-800 shadow-lg backdrop-blur transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-neutral-700 dark:bg-neutral-900/90 dark:text-neutral-100 dark:hover:bg-neutral-900 sm:right-6 ${
         elevated ? "bottom-28" : "bottom-6"
       }`}
       aria-label="Scroll back to top"
     >
       <ArrowUp size={16} aria-hidden="true" />
-      Back to top
+      <span className="scroll-top-btn__text">Back to top</span>
     </button>
   );
 };
@@ -474,6 +474,7 @@ video: MEDIA.creators.OliveTreeFamily.video,
   category: "Lifestyle",
   instagram: "https://www.instagram.com/verybritishkorean/?hl=en",
   tiktok: "https://www.tiktok.com/@verybritishkorean",
+  email: "info@weardmgmt.com",
   location: "UK",
   profile_image: MEDIA.creators.VeryBritishKorean.hero,
   photo: MEDIA.creators.VeryBritishKorean.poster,
@@ -533,7 +534,7 @@ video: MEDIA.creators.OliveTreeFamily.video,
   photo: MEDIA.creators.JNO.poster,
   video: MEDIA.creators.JNO.video,
   tags: ["Finance", "Budgeting", "Lifestyle", "Travel"],
-  bio: "JNO makes money make sense. Through sharp, entertaining budgeting challenges, how far £30 really stretches in London, where the value actually is, what's worth it and what isn't, he's built a young UK audience that trusts him on spending decisions. It's finance without the lecture: practical, funny and genuinely useful, with TikTok-led reach and strong engagement.",
+  bio: "JNO makes money make sense. Through sharp, entertaining budgeting challenges, how far £30 really stretches in London, where the value actually is, what's worth it and what isn't, he's built an audience across the UK and Singapore that trusts him on spending decisions. It's finance without the lecture: practical, funny and genuinely useful, with TikTok-led reach and strong engagement.",
   seoDescription: "JNO (@JNO_PWNR), UK finance and budgeting creator represented by WEARD Management. 105K+ engaged audience for fintech, banking, retail and value-brand campaigns.",
   top_audience: ["Singapore", "UK", "Indonesia"],
   audience_insights: {
@@ -1190,6 +1191,15 @@ useEffect(() => {
   const handleCookieConsent = (value) => {
     setCookieConsent(value);
     try { window.localStorage.setItem(CONSENT_STORAGE_KEY, value); } catch { /* Consent still applies for this visit. */ }
+    // Changing from Accept to Decline: remove the tracking cookies and reload so the trackers stop.
+    if (value === "declined" && document.getElementById(HUBSPOT_SCRIPT_ID)) {
+      const host = window.location.hostname;
+      ["__hstc", "hubspotutk", "__hssc", "__hssrc"].forEach((name) =>
+        ["", `; domain=${host}`, `; domain=.${host}`].forEach((domain) => {
+          document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+        }));
+      window.location.reload();
+    }
   };
 
   useEffect(() => {
@@ -1315,7 +1325,7 @@ useEffect(() => {
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <Header onNav={navigate} active={activePage} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+      <Header onNav={navigate} active={activePage.startsWith("work") ? "work" : activePage} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
 
       <main id="main-content" tabIndex={-1}>
         <AnimatePresence mode="wait">
@@ -1446,7 +1456,7 @@ useEffect(() => {
           </div>
         </div>
       )}
-      <Footer onNav={navigate} />
+      <Footer onNav={navigate} onCookies={() => setCookieConsent(null)} />
     </div>
     </ShortlistContext.Provider>
   );
@@ -1489,6 +1499,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
     { k: "home", label: "Home" },
     { k: "about", label: "About Us" },
     { k: "roster", label: "Roster" },
+    ...(LOCALE === "en" ? [{ k: "work", label: "Campaigns" }] : []), // English only for now
     { k: "asiancy", label: "Asiancy", isNew: true },
     { k: "contact", label: "Contact" },
   ];
@@ -1555,7 +1566,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
               to={n.k}
               onNav={onNav}
               className={cn(
-                "rounded-full px-3 py-1.5 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
+                "rounded-full px-2 xl:px-3 py-1.5 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
                 active === n.k
                   ? "bg-neutral-900 font-bold text-white shadow-[0_8px_20px_rgba(15,23,42,0.22)]"
                   : "text-neutral-500 hover:bg-neutral-900/5 hover:text-neutral-800"
@@ -1728,6 +1739,8 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
     instagram_followers,
     tiktok_followers,
     youtube_subscribers, // NEW
+    facebook,
+    facebook_followers,
     top_audience = [],
     recent_campaigns = [],
     audience_insights,
@@ -1765,7 +1778,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
   const ig = cleanNum(instagram_followers) ?? 0;
   const tt = cleanNum(tiktok_followers) ?? 0;
   const yt = cleanNum(youtube_subscribers) ?? 0; // NEW
-  const total = ig + tt + yt; // NEW
+  const fb = cleanNum(facebook_followers) ?? 0;
   const collabName =
     name === "Very British Problems"
       ? "Rob"
@@ -1781,7 +1794,25 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                 ? "Sarah & Kieran"
                 : name.split(" ")[0];
   const whyBrandsCollabCopy = {
-    "Sophia Pricey": [
+    Alissa: [
+      "Cooking, beauty and fashion in one feed, so a brand can show up in the kitchen, the wardrobe or the whole day.",
+      "A warm, easy manner on camera that makes a recommendation feel like it came from a friend.",
+      "A modelling background, so products look their best without the video feeling staged.",
+      "A good fit for food, home, beauty, fashion and lifestyle brands.",
+    ],
+    "The Olives": [
+      "A real family of four in Scotland, so parents recognise their own mornings, mealtimes and days out.",
+      "Brands come back to them. They're Monzo ambassadors and have worked with Disney, IKEA and Autotrader.",
+      "An 80% UK audience, with Glasgow the top city.",
+      "A good fit for family finance, travel, food, home, cars and days out.",
+    ],
+    Yen: [
+      "A Hong Kong-Scottish creator with an unmistakable Scottish accent that people remember.",
+      "Funny, family-friendly videos, often with her mum, that make a brand feel like part of the joke.",
+      "An actress and streamer as well as a creator, so she can bring a script or a simple idea to life.",
+      "A mostly UK audience, with Glasgow the top city.",
+    ],
+    Sophia: [
       "A sunny, half-British half-Thai voice that celebrates the joy of growing up between two worlds, giving brands a heartfelt place in stories of heritage, family and belonging.",
       "Sunshine-soaked, beachy aesthetic that audiences genuinely look forward to scrolling, naturally placing brands inside aspirational summer moments and happy holiday memories.",
       "A warm, family-anchored creator whose grandma and loved ones appear in her content, letting brands sit alongside the small, real, intergenerational moments that make life feel lovely.",
@@ -1924,6 +1955,15 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                 <div className="mt-2 text-sm sm:text-base font-semibold text-neutral-600 dark:text-neutral-300">YouTube Subscribers</div>
               </div>
             )}
+
+            {fb > 0 && (
+              <div className="stat-card rounded-2xl border border-neutral-200 p-4 text-center dark:border-neutral-800">
+                <div className="text-3xl sm:text-4xl font-extrabold">
+                  <CountTo to={fb} format={shortFormat} />
+                </div>
+                <div className="mt-2 text-sm sm:text-base font-semibold text-neutral-600 dark:text-neutral-300">Facebook Followers</div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -1939,51 +1979,63 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                 {t}
               </span>
             ))}
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="profile-links">
               {tiktok && (
                 <a
-                  className="h-9 w-9 rounded-full bg-neutral-100 dark:bg-neutral-800 grid place-items-center"
+                  className="profile-link"
                   href={getSafeExternalUrl(tiktok)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open TikTok"
                   title="TikTok"
                 >
-                  <TikTokIcon />
+                  <TikTokIcon size={26} />
                 </a>
               )}
               {instagram && (
                 <a
-                  className="h-9 w-9 rounded-full bg-neutral-100 dark:bg-neutral-800 grid place-items-center"
+                  className="profile-link"
                   href={getSafeExternalUrl(instagram)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open Instagram"
                   title="Instagram"
                 >
-                  <Instagram size={16} />
+                  <Instagram size={24} />
                 </a>
       )}   
       {youtube && (
   <a
-    className="h-9 w-9 rounded-full bg-neutral-100 dark:bg-neutral-800 grid place-items-center"
+    className="profile-link"
     href={getSafeExternalUrl(youtube)}
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Open YouTube"
     title="YouTube"
   >
-    <Youtube size={16} />
+    <Youtube size={24} />
   </a>
+              )}
+              {facebook && (
+                <a
+                  className="profile-link"
+                  href={getSafeExternalUrl(facebook)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open Facebook"
+                  title="Facebook"
+                >
+                  <Facebook size={24} />
+                </a>
               )}
               {email && (
                 <a
-                  className="h-9 px-3 rounded-full bg-neutral-100 dark:bg-neutral-800 inline-flex items-center whitespace-nowrap text-xs"
+                  className="profile-link profile-link--email"
                   href={`mailto:${email}`}
                   aria-label="Email"
                   title="Email"
                 >
-                  <Mail size={14} className="mr-1 inline" /> Email
+                  <Mail size={22} /> Email
                 </a>
               )}
             </div>
@@ -2108,8 +2160,9 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                 <p className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Top Markets</p>
                 <div className="mt-2 space-y-2">
                 {(audience_insights?.top_countries || [
+                  { name: audience_insights?.top_location?.name, pct: audience_insights?.top_location?.pct || 0 },
                   { name: audience_insights?.second_location?.name || top_audience[1] || "APAC", pct: audience_insights?.second_location?.pct || 0 },
-                  { name: top_audience[2] || "Global", pct: Math.max(0, 100 - ((audience_insights?.top_location?.pct || 0) + (audience_insights?.second_location?.pct || 0))) },
+                  { name: top_audience[2] || "Other markets", pct: Math.max(0, 100 - ((audience_insights?.top_location?.pct || 0) + (audience_insights?.second_location?.pct || 0))) },
                 ]).filter((market) => market.name && Number(market.pct) > 0).map((market) => (
                   <div key={market.name} className="flex items-center justify-between rounded-full bg-neutral-100/80 dark:bg-neutral-900/70 px-4 py-2 text-sm">
                     <span>{market.name}</span>
@@ -2125,7 +2178,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
 
             {(otherGroups.length > 0 || otherCampaigns.length > 0) && <div>
               <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
-                {name === "I'm Hungry In London" ? "Ideal Brand Partnerships" : "Featured Partnerships"}
+                {otherCampaigns.some((c) => c.category) ? "Best fit for" : "Featured Partnerships"}
               </div>
               {otherGroups.length > 0 && (
                 <div className="mt-4 space-y-5">
@@ -2147,7 +2200,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                 {otherCampaigns.map((campaign) => (
                   <div key={`${campaign.brand}-${campaign.year}`} className="group rounded-2xl border border-black/5 bg-white/60 px-4 py-4 shadow-[0_8px_28px_-20px_rgba(0,0,0,0.6)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-24px_rgba(0,0,0,0.65)] dark:border-white/10 dark:bg-white/[0.03]">
                     <p className="mt-2 text-base font-semibold">{campaign.brand}</p>
-                    <p className="text-xs text-neutral-500">{campaign.category || "Brand partnership"}</p>
+                    {!campaign.category && <p className="text-xs text-neutral-500">Brand partnership</p>}
                   </div>
                 ))}
               </div>
@@ -2178,7 +2231,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
   );
 }
 
-function SiteLink({ to, onNav, className, children }) {
+function SiteLink({ to, onNav, options, className, children }) {
   const path = PAGE_PATHS[to] || to;
   const href = localPath(path);
   const pageKey = PAGE_PATHS[to]
@@ -2191,7 +2244,7 @@ function SiteLink({ to, onNav, className, children }) {
         if (!onNav || !pageKey) return;
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        onNav(pageKey);
+        onNav(pageKey, options);
       }}
       className={className}
     >
@@ -2937,6 +2990,7 @@ const biggestPlatform = (c) => {
     ["TikTok", cleanNum(c.tiktok_followers)],
     ["Instagram", cleanNum(c.instagram_followers)],
     ["YouTube", cleanNum(c.youtube_subscribers)],
+    ["Facebook", cleanNum(c.facebook_followers)],
   ].filter(([, n]) => n);
   return options.sort((a, b) => b[1] - a[1])[0] || ["", 0];
 };
@@ -3426,9 +3480,19 @@ function BrandPartnerships({ onNav }) {
     <section className="brand-proof" aria-labelledby="home-brand-proof">
       <div className="brand-proof__inner">
         <div className="brand-proof__heading">
-          <p>Chosen company</p>
-          <h2 id="home-brand-proof">Trusted by brands<br />that shape culture.</h2>
-          <p>Our creators build considered partnerships across beauty, entertainment, lifestyle and beyond.</p>
+          {LOCALE === "en" ? (
+            <>
+              <p>Work with us</p>
+              <h2 id="home-brand-proof">Your brand<br />could be next.</h2>
+              <p>Tell us who you want to reach, and we’ll suggest creators who fit.</p>
+            </>
+          ) : (
+            <>
+              <p>Chosen company</p>
+              <h2 id="home-brand-proof">Trusted by brands<br />that shape culture.</h2>
+              <p>Our creators build considered partnerships across beauty, entertainment, lifestyle and beyond.</p>
+            </>
+          )}
         </div>
         {/* English shows the campaigns just above, so only the other languages need the logos. */}
         {LOCALE !== "en" && (
@@ -3573,7 +3637,14 @@ function Roster({ creators, onNav }) {
           handles.some((handle) => handle.includes(query)) ||
           (normalizedQuery &&
             handles.some((handle) => handle.replace(/[^a-z0-9]/g, "").includes(normalizedQuery)));
-        return nameMatch || handleMatch;
+        // Every word typed must start a word in the creator's topics, place, interests or bio.
+        const topics = [c.category, c.location, c.bio, ...(c.tags || []), ...(c.interests || [])].filter(Boolean);
+        const topicText = [...topics, ...topics.map((topic) => tr(topic))].join(" ").toLowerCase();
+        const topicWords = topicText.split(/[^\p{L}\p{N}\p{M}&]+/u);
+        const topicMatch = LOCALE === "en"
+          ? query.split(/\s+/).every((word) => topicWords.some((w) => w.startsWith(word)))
+          : topicText.includes(query);
+        return nameMatch || handleMatch || topicMatch;
       });
     }
 
@@ -3604,7 +3675,7 @@ function Roster({ creators, onNav }) {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search creators…"
+            placeholder="Name, topic or place…"
             className={cn(INPUT_CLS, "mt-2")}
           />
         </div>
@@ -3716,6 +3787,7 @@ function Roster({ creators, onNav }) {
           <SiteLink
             to="contact"
             onNav={onNav}
+            options={{ mode: "talent" }}
             className="mt-6 inline-flex items-center gap-2 text-sm underline"
           >
             Submit your profile <ArrowRight size={14} />
@@ -3846,7 +3918,8 @@ function CreatorCard({ p }) {
   const ig = cleanNum(p.instagram_followers) ?? 0;
   const tt = cleanNum(p.tiktok_followers) ?? 0;
   const yts = cleanNum(p.youtube_subscribers) ?? 0;
-  const total = (ig > 0 ? ig : 0) + (tt > 0 ? tt : 0) + (yts > 0 ? yts : 0);
+  const fb = cleanNum(p.facebook_followers) ?? 0;
+  const total = ig + tt + yts + fb;
 
   const profilePath = localPath(`/creators/${creatorSlug(p)}`);
   const rosterName = p.rosterName || p.name;
@@ -4024,6 +4097,14 @@ function CreatorCard({ p }) {
       </div>
     </div>
   )}
+  {fb > 0 && (
+    <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-2.5">
+      <div className="text-xs text-neutral-500 dark:text-neutral-400">Facebook</div>
+      <div className="text-base font-semibold">
+        <CountTo to={fb} format={shortFormat} />
+      </div>
+    </div>
+  )}
 </div>
 
         <div className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
@@ -4153,6 +4234,9 @@ function PrivacyPolicy() {
       <p className="mt-3 text-neutral-700 dark:text-neutral-300">
         With your consent, HubSpot uses analytics cookies (including <code>hubspotutk</code> and <code>__hstc</code>) to help us understand site use. Apollo's website visitor tracker may also process business-network and IP-derived company information. Neither service loads until you select “Accept” in our cookie banner. You may decline without losing access to the site.
       </p>
+      <p className="mt-3 text-neutral-700 dark:text-neutral-300">
+        You can change your choice at any time with “Cookie settings” at the bottom of any page.
+      </p>
 
       <h2 className="mt-8 text-xl font-semibold">Contact Us</h2>
       <p className="mt-3 text-neutral-700 dark:text-neutral-300">
@@ -4268,7 +4352,7 @@ function Terms() {
 // ======= CONTACT =======
 function Contact({ creatorName = "", creatorNames = [], initialMode = "default" }) {
   const wantsCall = initialMode === "call";
-  const [mode, setMode] = useState(wantsCall ? "brand" : initialMode);
+  const [mode, setMode] = useState(initialMode === "talent" ? "talent" : "brand");
   const isShortlist = creatorNames.length > 1;
   const [isSendingBrand, setIsSendingBrand] = useState(false);
   const [isSendingTalent, setIsSendingTalent] = useState(false);
@@ -4281,6 +4365,7 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
     email: "",
     number: "",
     budget: "",
+    usage: "",
     timeline: "",
     outline: creatorName ? tr(`I'm interested in collaborating with ${creatorName}.`) : wantsCall ? tr("I'd like to set up a call. Good times for me:") : "",
   });
@@ -4361,7 +4446,8 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
       `Role: ${safeForm.role}\n` +
       `Email: ${safeForm.email}\n` +
       `Number: ${safeForm.number}\n` +
-      `Budget: ${safeForm.budget}\n\n` +
+      `Budget: ${safeForm.budget}\n` +
+      `Paid ads: ${safeForm.usage}\n\n` +
       `Creator: ${creatorName || "Open brief"}\n` +
       `Timeline: ${safeForm.timeline}\n\n` +
       `Outline:\n${safeForm.outline}`;
@@ -4380,6 +4466,7 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
           email: safeForm.email,
           number: safeForm.number,
           budget: safeForm.budget,
+          usage: safeForm.usage,
           creator: creatorName,
           timeline: safeForm.timeline,
           outline: safeForm.outline,
@@ -4500,14 +4587,12 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
           <div className="text-[10px] sm:text-xs uppercase tracking-[0.35em] text-neutral-500">
             UK ↔ APAC · CREATOR CAMPAIGNS · TALENT MANAGEMENT
           </div>
-          <h1 className="mt-4 text-5xl sm:text-7xl font-black uppercase leading-[0.92] tracking-tight text-neutral-900 dark:text-white whitespace-pre-line">
+          <h1 className="mt-4 text-[clamp(2.4rem,13vw,3rem)] sm:text-7xl font-black uppercase leading-[0.92] tracking-tight text-neutral-900 dark:text-white whitespace-pre-line">
             {mode === "talent" ? "WANT TO JOIN\nTHE ROSTER?" : isShortlist ? "ENQUIRE ABOUT\nYOUR SHORTLIST" : creatorName ? `ENQUIRE ABOUT\n${creatorName}` : wantsCall ? "SET UP\nA CALL" : "LET’S BUILD\nSOMETHING"}
           </h1>
           <p className="mt-5 max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-300">
             {mode === "talent"
               ? "Tell us about you."
-              : mode === "brand"
-              ? "Creator campaigns shaped by strategy, culture, and creators voices."
               : "Campaigns, partnerships, and creative collaborations built to connect with your audience."}
           </p>
           {isShortlist && mode !== "talent" && (
@@ -4811,17 +4896,31 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
                     onChange={(e) => setForm({ ...form, budget: e.target.value })}
                   >
                     <option value="">Select…</option>
-                    <option value="Under £1,000">Under £1,000</option>
-                    <option value="£1,000–£2,500">£1,000–£2,500</option>
+                    <option value="Under £2,500">Under £2,500</option>
                     <option value="£2,500–£5,000">£2,500–£5,000</option>
+                    <option value="£5,000–£10,000">£5,000–£10,000</option>
+                    <option value="£10,000–£25,000">£10,000–£25,000</option>
+                    <option value="£25,000–£50,000">£25,000–£50,000</option>
+                    <option value="£50,000+">£50,000+</option>
                     <option value="Not sure yet">Not sure yet</option>
-                    <option value="£5k-£10k">£5k-£10k</option>
-                    <option value="£10k-£25k">£10k-£25k</option>
-                    <option value="£25k-£50k">£25k-£50k</option>
-                    <option value="£50k+">£50k+</option>
                   </select>
                 </label>
               </div>
+
+              <label className="grid gap-1">
+                <span className="text-sm font-medium">Will you use the content in paid ads? (optional)</span>
+                <select
+                  className={INPUT_CLS}
+                  name="usage"
+                  value={form.usage}
+                  onChange={(e) => setForm({ ...form, usage: e.target.value })}
+                >
+                  <option value="">Select…</option>
+                  <option value="No, only on the creator's page">No, only on the creator's page</option>
+                  <option value="Yes, in paid ads or elsewhere">Yes, in paid ads or elsewhere</option>
+                  <option value="Not sure yet">Not sure yet</option>
+                </select>
+              </label>
 
               <label className="grid gap-1">
                 <span className="text-sm font-medium">Timeline (optional)</span>
@@ -4902,10 +5001,10 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
     </section>
   );
 }
-function Footer({ onNav }) {
+function Footer({ onNav, onCookies }) {
   return (
     <footer className="border-t border-neutral-200 dark:border-neutral-800">
-      <div className="max-w-7xl mx-auto px-4 pt-8 pb-24 md:pb-8 grid md:grid-cols-3 gap-6 items-start">
+      <div className="max-w-7xl mx-auto px-4 pt-8 pb-36 md:pb-20 grid md:grid-cols-3 gap-6 items-start">
         <div>
           <div className={cn("inline-block font-black tracking-widest", TEXT_GRAD)}>WEARD</div>
           <div className="text-xs uppercase tracking-[0.25em] text-neutral-500">Management</div>
@@ -4918,10 +5017,14 @@ function Footer({ onNav }) {
             <a href="https://www.mtsoln.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline-offset-2 hover:underline">Mercury</a>
           </div>
         </div>
-        <div className="flex gap-4 text-sm justify-start md:justify-end">
+        <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm justify-center md:justify-end">
+          {LOCALE === "en" && <SiteLink to="work" onNav={onNav} className="underline">Campaigns</SiteLink>}
           <SiteLink to="contact" onNav={onNav} className="underline">Contact</SiteLink>
           <SiteLink to="privacy" onNav={onNav} className="underline">Privacy</SiteLink>
           <SiteLink to="terms" onNav={onNav} className="underline">Terms</SiteLink>
+          <button type="button" onClick={onCookies} className="underline">Cookie settings</button>
+          <a href="https://www.instagram.com/weardmgmt" target="_blank" rel="noopener noreferrer" className="underline">Instagram</a>
+          <a href="https://www.tiktok.com/@weardmgmt" target="_blank" rel="noopener noreferrer" className="underline">TikTok</a>
         </div>
       </div>
     </footer>

@@ -48,7 +48,7 @@ function isSecureProfile(value) {
 function cleanFields(kind, fields) {
   const common = ["subject", "email", "number", "message"];
   const allowed = kind === "brand"
-    ? [...common, "brand", "creator", "role", "budget", "timeline", "outline"]
+    ? [...common, "brand", "creator", "role", "budget", "usage", "timeline", "outline"]
     : [...common, "name", "primary_profile", "instagram", "tiktok", "other", "category", "location", "availability", "audience", "stats_summary", "stats_screenshot_names", "why_weard", "notes"];
   const cleaned = Object.fromEntries(allowed.map((key) => [key, text(fields?.[key]) ]));
   if (kind === "talent" && Array.isArray(fields.stats_screenshots)) {

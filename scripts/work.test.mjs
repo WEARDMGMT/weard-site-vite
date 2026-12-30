@@ -14,6 +14,7 @@ test("case studies are complete, unique and point at real creators and files", (
       assert.ok(slugs.has(slug), slug);
       assert.ok(dealsFor(slug).some((d) => d.to === w.key), slug);
     }
+    assert.ok(existsSync(`public/og${w.path}.jpg`), `${w.key}: run scripts/make-work-cards.mjs`);
     const items = w.posts.flatMap((p) => p.items);
     for (const p of items) assert.ok(w.creators.includes(p.by) && p.links.length, p.label);
     for (const file of [w.logo, w.image, w.video, w.loop, ...(w.brands || []).map((b) => b[1]), ...items.flatMap((p) => [p.video, p.image])]) assert.ok(!file || existsSync(`public${file}`), file);
