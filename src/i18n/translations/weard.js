@@ -1,5 +1,6 @@
 // WEARD's additions and corrections: [English, Simplified, Traditional].
 const entries = [
+  ["Still from a WEARD creator’s video", "WEARD 创作者视频画面", "WEARD 創作者影片畫面"],
   ["Management", "Management", "Management"],
   ["About Us", "关于我们", "關於我們"],
   ["Roster", "创作者阵容", "創作者名單"],
@@ -33,6 +34,7 @@ const entries = [
   ["Other markets", "其他市场", "其他市場"],
   ["Best fit for", "最适合合作的领域", "最適合合作的領域"],
   ["Cookie settings", "Cookie 设置", "Cookie 設定"],
+  ["We also count page views, article reads and clicks, with an approximate location (country and city), to see what people find useful. This uses no cookies, and we don’t keep your IP address or anything that identifies you. Select “Decline” in the cookie banner and we stop counting your visits.", "我们还会统计页面浏览、文章阅读和点击次数，以及大致位置（国家和城市），以了解哪些内容对大家有用。此统计不使用 Cookie，我们也不会保留您的 IP 地址或任何可识别您身份的信息。在 Cookie 横幅中选择“拒绝”，我们便会停止统计您的访问。", "我們還會統計頁面瀏覽、文章閱讀和點擊次數，以及大致位置（國家和城市），以了解哪些內容對大家有用。此統計不使用 Cookie，我們也不會保留您的 IP 位址或任何可識別您身分的資訊。在 Cookie 橫幅中選擇「拒絕」，我們便會停止統計您的瀏覽。"],
   ["You can change your choice at any time with “Cookie settings” at the bottom of any page.", "您可以随时通过任意页面底部的“Cookie 设置”更改您的选择。", "您可以隨時透過任何頁面底部的「Cookie 設定」更改您的選擇。"],
   ["Under £2,500", "低于 £2,500", "低於 £2,500"],
   ["Will you use the content in paid ads? (optional)", "您会将内容用于付费广告吗？（可选）", "您會將內容用於付費廣告嗎？（選填）"],

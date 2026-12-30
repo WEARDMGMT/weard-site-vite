@@ -4,8 +4,11 @@ import { createPortal } from "react-dom";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
+import { PAGE_META, creatorTitle } from "./page-meta.js";
 import { MARKETS, MARKET_STEPS, marketFromPath } from "./markets.js";
 import { ownClip, homePicks, LISTED, STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
+import { countClick, countView, watchClicks, watchReading } from "./count.js";
+import { ARTICLES, articleFor, articleFromPath, linkParts, minutesToRead } from "./articles.js";
 import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n.js";
 import { HTML_LANG, LOCALE, localPath, tr } from "../i18n/index.js";
 import { SITE_META } from "../i18n/meta.js";
@@ -364,21 +367,21 @@ const STARTER_CREATORS = [
     bio: "Alissa Eady is a UK-based lifestyle and cooking creator who invites her audience into the moments that make everyday life feel considered, comforting and full of personality. From approachable recipes and relaxed kitchen content to beauty routines, fashion finds and candid slices of daily life, Alissa creates polished yet relatable storytelling that feels like a recommendation from a trusted friend. Her warm on-camera presence and modelling background give brands a versatile partner for food, home, lifestyle, beauty and fashion campaigns.",
     seoDescription: "Alissa Eady (@justalissahere), UK lifestyle and cooking creator represented by WEARD Management for food, home, beauty and fashion campaigns.",
     interests: ["Music", "Food", "Cooking", "Arts & crafts", "Nature", "Fashion", "Photography", "Figure skating", "Singing"],
-    top_audience: ["United Kingdom", "United States", "Thailand"],
+    top_audience: ["United States", "United Kingdom", "Thailand"],
     audience_insights: {
-      top_location: { name: "United Kingdom", pct: 36.39 },
-      second_location: { name: "United States", pct: 22.1 },
-      gender_split: { female: 47.2, male: 52.8 },
+      top_location: { name: "United States", pct: 21.9 },
+      second_location: { name: "United Kingdom", pct: 19.6 },
+      gender_split: { female: 46.5, male: 53.5 },
       top_city: "Bangkok",
       age_range: "25-34",
       top_countries: [
-        { name: "United Kingdom", pct: 36.39 },
-        { name: "United States", pct: 22.1 },
-        { name: "Thailand", pct: 12.1 },
+        { name: "United States", pct: 21.9 },
+        { name: "United Kingdom", pct: 19.6 },
+        { name: "Thailand", pct: 12.7 },
       ],
       top_cities: [
-        { name: "Bangkok", pct: 19.6 },
-        { name: "London", pct: 10.9 },
+        { name: "Bangkok", pct: 20 },
+        { name: "London", pct: 11.1 },
       ],
     },
     collaboration_groups: [
@@ -872,12 +875,13 @@ const PAGE_PATHS = {
   privacy: "/privacy",
   terms: "/terms",
   asiancy: "/asiancy",
-  ...Object.fromEntries([...MARKETS, ...WORK, ...STORIES].map((m) => [m.key, m.path])),
+  ...Object.fromEntries([...MARKETS, ...WORK, ...STORIES, ...ARTICLES].map((m) => [m.key, m.path])),
+  articles: "/articles",
   ...(WORK.length > 0 && { work: "/work" }),
 };
 
-// Market pages and case studies are written in English only.
-const englishOnly = (path) => marketFromPath(path) || workFromPath(path);
+// Market pages, case studies and articles are written in English only.
+const englishOnly = (path) => marketFromPath(path) || workFromPath(path) || articleFromPath(path);
 
 // Address printed in the business-card QR code. It shows the home page but keeps its own
 // address, so card scans can be counted separately in site analytics.
@@ -1044,7 +1048,7 @@ function ShortlistBar({ creators, onEnquire }) {
           <ul>
             {picked.map((c) => (
               <li key={creatorSlug(c)}>
-                <img src={c.photo || c.profile_image} alt="" />
+                <img src={c.photo || c.profile_image} alt={c.name} />
                 <span>{c.rosterName || c.name}</span>
                 <button type="button" onClick={() => toggle(c)} aria-label={`Remove ${c.name}`}><X size={12} /></button>
               </li>
@@ -1188,6 +1192,13 @@ useEffect(() => {
     loadApolloScript();
   }, [cookieConsent]);
 
+  // A short wait lets the address settle first. A page seen twice in a row counts once.
+  useEffect(() => {
+    const t = setTimeout(() => countView(activePage !== "not-found"), 300);
+    return () => clearTimeout(t);
+  }, [activePage, selectedCreator]);
+  useEffect(() => watchClicks(), []);
+
   const handleCookieConsent = (value) => {
     setCookieConsent(value);
     try { window.localStorage.setItem(CONSENT_STORAGE_KEY, value); } catch { /* Consent still applies for this visit. */ }
@@ -1205,46 +1216,14 @@ useEffect(() => {
   useEffect(() => {
     if (activePage === "profile") return;
     const meta = {
-      home: {
-        title: "WEARD Management | Creator Talent & Influencer Marketing",
-        description:
-          "WEARD Management (WEARDMGMT) represents diverse creators and delivers cross-border influencer marketing campaigns for brands across Asia, APAC, Thailand, Hong Kong, and the UK.",
-      },
-      about: {
-        title: "About WEARD Management | Cross-Border Influencer Management",
-        description:
-          "Discover WEARD’s creator-first approach to influencer talent management, building bridges between Asian brands and Western audiences across APAC and the UK.",
-      },
-      roster: {
-        title: "WEARD Roster | Influencer Talent Management & Creator Representation",
-        description:
-          "Explore WEARD’s global creator roster for influencer talent management, creator representation, and brand-safe partnerships across Asia and APAC.",
-      },
-      contact: {
-        title: "Contact WEARD Management | Global Influencer Campaigns",
-        description:
-          "Work with WEARD Management on performance-driven influencer marketing, ROI-focused creator campaigns, and cross-border activations.",
-      },
-      privacy: {
-        title: "Privacy Policy | WEARD Management",
-        description: "WEARD Management privacy policy and data protection information.",
-      },
-      terms: {
-        title: "Website Terms | WEARD Management",
-        description: "Terms governing use of the WEARD Management website.",
-      },
+      ...PAGE_META,
       asiancy: {
         title: "Asiancy by WEARD | Talent. Culture. Markets.",
         description:
           "Asiancy is WEARD’s UK–Asia market capability, connecting APAC brands, British audiences, and Asian diaspora communities through culture-first influencer marketing.",
       },
       ...Object.fromEntries(MARKETS.map((m) => [m.key, { title: m.metaTitle, description: m.metaDescription }])),
-      work: { title: "Influencer Marketing Case Studies | WEARD Management", description: "Explore influencer marketing campaigns and creator partnerships with Monzo, Disney, IKEA and more across the UK and Asia-Pacific." },
-      ...Object.fromEntries([...WORK, ...STORIES].map((w) => [w.key, { title: w.metaTitle, description: w.metaDescription }])),
-      "not-found": {
-        title: "Page Not Found | WEARD Management",
-        description: "The requested page could not be found. Return to the WEARD Management homepage.",
-      },
+      ...Object.fromEntries([...WORK, ...STORIES, ...ARTICLES].map((w) => [w.key, { title: w.metaTitle, description: w.metaDescription }])),
     };
     const asiancyLanguage = ASIANCY_LANGS.find((l) => l.code === asiancyLang) || ASIANCY_LANGS[0];
     if (activePage === "asiancy") {
@@ -1325,7 +1304,7 @@ useEffect(() => {
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <Header onNav={navigate} active={activePage.startsWith("work") ? "work" : activePage} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+      <Header onNav={navigate} active={activePage.startsWith("work") ? "work" : activePage.startsWith("article") ? "articles" : activePage} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
 
       <main id="main-content" tabIndex={-1}>
         <AnimatePresence mode="wait">
@@ -1362,6 +1341,16 @@ useEffect(() => {
           {MARKETS.filter((m) => m.key === activePage).map((m) => (
             <motion.section key={m.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <MarketPage market={m} onNav={navigate} />
+            </motion.section>
+          ))}
+          {activePage === "articles" && (
+            <motion.section key="articles" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <ArticleIndex onNav={navigate} />
+            </motion.section>
+          )}
+          {ARTICLES.filter((a) => a.key === activePage).map((a) => (
+            <motion.section key={a.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <ArticlePage article={a} onNav={navigate} />
             </motion.section>
           ))}
           {activePage === "work" && (
@@ -1467,7 +1456,7 @@ function LanguageSwitch({ dark = false }) {
   const path = stripLocale(window.location.pathname);
   // The market pages are English only, so their switch goes to the translated Asiancy page.
   const base = CARD_PATHS.has(path) ? "/" : path;
-  const hrefFor = (l) => withLocale(l.code === "en" ? base : marketFromPath(base) ? "/asiancy" : workFromPath(base) ? "/" : base, l.code);
+  const hrefFor = (l) => withLocale(l.code === "en" ? base : marketFromPath(base) ? "/asiancy" : workFromPath(base) || articleFromPath(base) ? "/" : base, l.code);
   return (
     <div className="flex items-center gap-1" role="group" aria-label="Language">
       {SITE_LOCALES.map((l) => (
@@ -1501,6 +1490,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
     { k: "roster", label: "Roster" },
     ...(LOCALE === "en" ? [{ k: "work", label: "Campaigns" }] : []), // English only for now
     { k: "asiancy", label: "Asiancy", isNew: true },
+    ...(LOCALE === "en" ? [{ k: "articles", label: "Articles" }] : []), // English only for now
     { k: "contact", label: "Contact" },
   ];
 
@@ -1559,14 +1549,14 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
           <span className={cn("font-black tracking-widest text-xl sm:text-2xl", TEXT_GRAD)}>WEARD</span>
           <span className="header-tag text-xs sm:text-sm uppercase tracking-[0.25em] text-neutral-600">Management</span>
         </div>
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-6 whitespace-nowrap" aria-label="Primary">
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-5 whitespace-nowrap" aria-label="Primary">
           {nav.map((n) => (
             <SiteLink
               key={n.k}
               to={n.k}
               onNav={onNav}
               className={cn(
-                "rounded-full px-2 xl:px-3 py-1.5 text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
+                "rounded-full px-1.5 xl:px-3 py-1.5 text-[13px] xl:text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400",
                 active === n.k
                   ? "bg-neutral-900 font-bold text-white shadow-[0_8px_20px_rgba(15,23,42,0.22)]"
                   : "text-neutral-500 hover:bg-neutral-900/5 hover:text-neutral-800"
@@ -1682,9 +1672,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
   useEffect(() => {
     const name = creator?.name;
     document.documentElement.lang = HTML_LANG;
-    document.title = name
-      ? `${name} • WEARD Management`
-      : "Profile • WEARD Management";
+    document.title = !name ? "Creator Profile | WEARD Management" : LOCALE === "en" ? creatorTitle(name) : `${name} | ${tr("WEARD Creator Roster")}`;
     const handles = [
       getUsernameFromUrl(creator?.instagram),
       getUsernameFromUrl(creator?.tiktok),
@@ -1709,7 +1697,6 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
       "href",
       `https://weardmgmt.com${localPath(name ? `/creators/${creatorSlug(creator)}` : "/roster")}`
     );
-    return () => { document.title = "WEARD Management"; };
   }, [creator]);
 
   // If no creator selected
@@ -1870,6 +1857,9 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
     ],
   };
   const whyBrandsCollabTitle = collabName === "The Olives" ? "The Olives" : collabName;
+  const handleLinks = [["Instagram", instagram], ["TikTok", tiktok]]
+    .map(([platform, url]) => ({ platform, url: getSafeExternalUrl(url), handle: getUsernameFromUrl(url) }))
+    .filter((h) => h.url && h.handle);
   const primaryCollabCta = `Collab with ${collabName}`;
   const whyBrandsCollabItems = whyBrandsCollabCopy[collabName] || [
     `Strong ${audience_insights?.top_location?.name || top_audience[0] || "global"} audience relevance`,
@@ -2046,6 +2036,13 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
           </h1>
 
           {location && <div className="mt-3 text-sm tracking-[0.14em] uppercase text-neutral-500">{location}</div>}
+          {handleLinks.length > 0 && (
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-600 dark:text-neutral-300">
+              {handleLinks.map((h) => (
+                <a key={h.platform} href={h.url} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">{h.platform} @{h.handle}</a>
+              ))}
+            </p>
+          )}
 
           {/* CTA */}
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -2219,6 +2216,15 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
           )}
         </section>
       )}
+      {LOCALE === "en" && (
+        <section className="mt-14 max-w-3xl" aria-labelledby="profile-book">
+          <h2 id="profile-book" className="text-3xl font-bold tracking-tight sm:text-4xl">Book {collabName}</h2>
+          <p className="mt-4 text-neutral-700 dark:text-neutral-300">
+            {name} is managed by WEARD Management. For campaigns, events and ambassadorships, {email && <>email <a href={`mailto:${email}`} className="break-words underline underline-offset-4">{email}</a> or </>}
+            <button type="button" onClick={() => onEnquire?.(collabName)} className="underline underline-offset-4">send us a brief</button>.
+          </p>
+        </section>
+      )}
       {onJoin && (
         <div className="profile-join">
           <p><strong>Are you a creator?</strong> Tell us about you and what you want to build next.</p>
@@ -2231,7 +2237,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
   );
 }
 
-function SiteLink({ to, onNav, options, className, children }) {
+function SiteLink({ to, onNav, options, className, children, "aria-current": ariaCurrent }) {
   const path = PAGE_PATHS[to] || to;
   const href = localPath(path);
   const pageKey = PAGE_PATHS[to]
@@ -2247,6 +2253,7 @@ function SiteLink({ to, onNav, options, className, children }) {
         onNav(pageKey, options);
       }}
       className={className}
+      aria-current={ariaCurrent}
     >
       {children}
     </a>
@@ -2300,11 +2307,14 @@ function WorkStill({ work }) {
   }, [work.loop]);
   return (
     <>
-      <img ref={ref} src={work.cardImage || work.image} alt="" loading="lazy" decoding="async" />
+      <img ref={ref} src={work.cardImage || work.image} alt={workAlt(work)} loading="lazy" decoding="async" />
       {on && <video src={work.loop} autoPlay muted loop playsInline aria-hidden="true" />}
     </>
   );
 }
+
+// "Monzo: The Olive Tree Family": names only, so it needs no translation.
+const workAlt = (w) => `${w.brand || w.category}: ${w.creators.map((slug) => STARTER_CREATORS.find((c) => creatorSlug(c) === slug)?.name).filter(Boolean).join(", ")}`;
 
 function WorkClip({ work, creator }) {
   const own = ownClip(work, creator);
@@ -2328,7 +2338,7 @@ function WorkClip({ work, creator }) {
   }, []);
   return own || work.loop
     ? <video ref={ref} src={own ? `${own}.mp4` : work.loop} poster={near ? still : undefined} muted loop playsInline preload="none" aria-hidden="true" />
-    : <img src={still} alt="" loading="lazy" decoding="async" />;
+    : <img src={still} alt={workAlt(work)} loading="lazy" decoding="async" />;
 }
 
 function WorkLogo({ work }) {
@@ -2586,6 +2596,8 @@ function WorkPage({ work, onNav }) {
 
         {work.posts.map(({ stage, items }) => <PostSlider key={work.key + stage} work={work} stage={stage} items={items} />)}
 
+        <SuggestedArticle campaign={work.key} onNav={onNav} />
+
         {others.length > 0 && (
           <section className="work-block work-block--more" aria-labelledby="more-work">
             <h2 id="more-work">More campaigns</h2>
@@ -2649,6 +2661,7 @@ function StoryPage({ story, at, onNav }) {
             ))}
           </article>
         ))}
+        <SuggestedArticle campaign={story.key} onNav={onNav} />
         {others.length > 0 && (
           <section className="work-block work-block--more" aria-labelledby="more-work">
             <h2 id="more-work">More campaigns</h2>
@@ -2659,6 +2672,87 @@ function StoryPage({ story, at, onNav }) {
           <div><span>Ready when you are</span><p>Make the<br />next one.</p></div>
           <SiteLink to="contact" onNav={onNav} className="market-button">Start a campaign <ArrowRight size={18} aria-hidden="true" /></SiteLink>
         </div>
+      </div>
+    </section>
+  );
+}
+
+function ArticleCards({ items, onNav, heading: Heading = "h2" }) {
+  return (
+    <ul className="article-cards">
+      {items.map((a) => (
+        <li key={a.key}>
+          <SiteLink to={a.key} onNav={onNav} className="article-card">
+            <span className="asiancy-section-label">{a.category}</span>
+            <Heading>{a.title}</Heading>
+            <p>{a.lead}</p>
+            <span className="article-card__more">{minutesToRead(a)} minute read <ArrowRight size={16} aria-hidden="true" /></span>
+          </SiteLink>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// At the bottom of a campaign page, when an article fits the subject.
+function SuggestedArticle({ campaign, onNav }) {
+  const article = articleFor(campaign);
+  if (!article) return null;
+  return (
+    <section className="work-block article-suggested" aria-labelledby="suggested-article">
+      <h2 id="suggested-article">Worth a read</h2>
+      <ArticleCards items={[article]} onNav={onNav} heading="h3" />
+    </section>
+  );
+}
+
+function ArticleIndex({ onNav }) {
+  return (
+    <section className="dark asiancy-page culture-page market-page article-page">
+      <div className="asiancy-noise" aria-hidden="true" />
+      <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
+      <div className="asiancy-shell">
+        <header className="market-hero">
+          <h1>Articles.</h1>
+          <p>What people in the UK are buying, eating and talking about, and what creators have to do with it.</p>
+        </header>
+        <ArticleCards items={ARTICLES} onNav={onNav} />
+      </div>
+    </section>
+  );
+}
+
+function ArticlePage({ article, onNav }) {
+  const end = useRef(null);
+  useEffect(() => watchReading(end.current), [article]);
+  const at = ARTICLES.indexOf(article);
+  const more = [1, 2].map((n) => ARTICLES[(at + n) % ARTICLES.length]);
+  return (
+    <section className="dark asiancy-page culture-page market-page article-page">
+      <div className="asiancy-noise" aria-hidden="true" />
+      <div className="asiancy-shell">
+        <article className="article-body">
+          <p className="asiancy-section-label"><SiteLink to="articles" onNav={onNav}>Articles</SiteLink> / {article.category}</p>
+          <h1>{article.title}</h1>
+          <p className="article-by">By WEARD Management · {minutesToRead(article)} minute read</p>
+          <p className="article-lead">{article.lead}</p>
+          {article.sections.map(([heading, paragraphs]) => (
+            <React.Fragment key={heading}>
+              <h2>{heading}</h2>
+              {paragraphs.map((text) => (
+                <p key={text}>
+                  {linkParts(text).map((part) => (typeof part === "string" ? part : <a key={part[1]} href={part[1]} target="_blank" rel="noopener noreferrer">{part[0]}</a>))}
+                </p>
+              ))}
+            </React.Fragment>
+          ))}
+          <span ref={end} className="article-end" aria-hidden="true" />
+          <SiteLink to={article.cta[1]} onNav={onNav} className="market-button article-cta">{article.cta[0]} <ArrowRight size={16} aria-hidden="true" /></SiteLink>
+        </article>
+        <section className="article-more" aria-labelledby="article-more">
+          <h2 id="article-more">Keep reading</h2>
+          <ArticleCards items={more} onNav={onNav} heading="h3" />
+        </section>
       </div>
     </section>
   );
@@ -2703,7 +2797,7 @@ function MarketPage({ market, onNav }) {
                   window.weardOpenProfile(c);
                 }}
               >
-                <img src={c.photo || c.profile_image} alt="" loading="lazy" decoding="async" />
+                <img src={c.photo || c.profile_image} alt={c.name} loading="lazy" decoding="async" />
                 <strong>{c.name}</strong>
                 <span>{why}</span>
               </a>
@@ -3019,7 +3113,7 @@ function SpotlightCard({ creator, index }) {
       onClick={() => window.weardOpenProfile?.(creator)}
       aria-label={`${creator.name}: ${shortFormat(count)} ${platform} followers. View profile`}
     >
-      <img src={creator.photo || creator.profile_image} alt="" loading="lazy" decoding="async" />
+      <img src={creator.photo || creator.profile_image} alt={creator.name} loading="lazy" decoding="async" />
       {creator.video && <video ref={videoRef} muted loop playsInline preload="none" aria-hidden="true" />}
       <span className="spotlight-card__shade" aria-hidden="true" />
       <span className="spotlight-card__count" aria-hidden="true">
@@ -3188,6 +3282,39 @@ function HeroCarousel({ onExploreRoster, onWorkWithUs }) {
 
 // Each clip has a still at /assets/videos/posters/<name>.jpg (scripts/make-video-posters.mjs),
 // shown straight away so the wall never sits black while a clip loads.
+// What each homepage clip shows, for screen readers and image search.
+const HERO_ALTS = {
+  "video-02": "Creator with long dark hair in a close-up beauty video",
+  "video-06": "Creator modelling a yellow lace dress",
+  "video-09": "Creator talking to camera in a cream knitted jumper",
+  "video-10": "Creator showing a burgundy jumper and dark trousers for the Christmas season",
+  "video-11": "Creator in a cream jumper for a video on outfits inspired by flowers",
+  "video-14": "Creator holding up an esports jersey in a styling video",
+  "video-17": "Creator in a red hoodie talking to camera about money",
+  "video-19": "Parent and child under a blanket at story time",
+  "video-24": "Creator talking to camera in a kitchen",
+  "video-25": "Creator sharing a Korean beauty tip",
+  "video-26": "Creator smiling beside a flower display in a city plaza",
+  "video-27": "Creator holding two Haruharu Wonder skincare bottles",
+  "video-28.VBP": "Rob from Very British Problems in his car, planning to propose to his wife again",
+  "video-29.VBP": "Rob from Very British Problems at home in a video about a cheap holiday",
+  "video-30.VBK": "Sumin from Very British Korean in a video about getting around Seoul",
+  "video-31.alissa": "Alissa Eady holding a collection of Yepoda skincare",
+  "video-32.otf": "The Olive Tree Family in a video about £2 bus fares",
+  "video-33.jenna": "Sumo ring and spectators, filmed by I'm Hungry In London",
+  "video-34.jenna": "Nomad travel app on a phone, filmed by I'm Hungry In London",
+  "video-36.jenna": "Dancers in front of a giant fan-shaped light display, filmed by I'm Hungry In London",
+  "video-37.jenna": "Hand holding a piece of tuna sushi, filmed by I'm Hungry In London",
+  "video-38.jenna": "Traveller looking over a mountain lake, filmed by I'm Hungry In London",
+  "video-39.sophia": "Sophia Price in silhouette against an orange beach sunset",
+  "video-40.josefine": "Josefine Uddman in a cream knitted top for an autumn fashion video",
+  "video-41.olivetree": "The Olive Tree Family in a video about giving children more freedom",
+  "video-42.olivetree": "The Olive Tree Family in a toothbrushing video",
+  "video-43.olivetree": "Highland Titles vehicle in a woodland, filmed by The Olive Tree Family",
+  "video-44.jno": "White electric car on a gravel drive, filmed by JNO PWNR",
+};
+// The descriptions are in English, so other languages use one translated line.
+const heroAlt = (src) => (LOCALE === "en" && HERO_ALTS[src.split("/").pop().replace(/\.mp4$/, "")]) || tr("Still from a WEARD creator’s video");
 const heroPoster = (src) => src.replace("/assets/videos/", "/assets/videos/posters/").replace(/\.mp4$/, ".jpg");
 
 function HeroCard({ src }) {
@@ -3236,12 +3363,13 @@ function HeroCard({ src }) {
           playsInline
           preload="none"
           poster={heroPoster(src)}
+          aria-label={heroAlt(src)}
           onError={() => setHasError(true)}
         />
       ) : (
-        <img src={heroPoster(src)} alt="" loading="lazy" decoding="async" />
+        <img src={heroPoster(src)} alt={heroAlt(src)} loading="lazy" decoding="async" />
       )}
-      {hasError && <img className="weard-hero__fallback-still" src={heroPoster(src)} alt="" />}
+      {hasError && <img className="weard-hero__fallback-still" src={heroPoster(src)} alt={heroAlt(src)} />}
     </div>
   );
 }
@@ -4139,7 +4267,7 @@ function LogoCarousel({ rowHeight = 76 }) {
           {logo.src && (
             <img
               src={logo.src}
-              alt=""
+              alt={duplicate ? "" : `${logo.alt} logo`}
               loading="lazy"
               decoding="async"
               className="weard-logo-carousel__logo"
@@ -4178,11 +4306,6 @@ function LogoCarousel({ rowHeight = 76 }) {
 }
 
 function PrivacyPolicy() {
-  useEffect(() => {
-    document.title = SITE_META[LOCALE]?.privacy.title || "Privacy Policy • WEARD Management";
-    return () => { document.title = "WEARD Management"; };
-  }, []);
-
   const updated = new Date().toLocaleDateString(LOCALE === "zh-hans" ? "zh-CN" : LOCALE === "zh-hant" ? "zh-HK" : "en-GB", {
     day: "2-digit", month: "long", year: "numeric",
   });
@@ -4235,6 +4358,9 @@ function PrivacyPolicy() {
         With your consent, HubSpot uses analytics cookies (including <code>hubspotutk</code> and <code>__hstc</code>) to help us understand site use. Apollo's website visitor tracker may also process business-network and IP-derived company information. Neither service loads until you select “Accept” in our cookie banner. You may decline without losing access to the site.
       </p>
       <p className="mt-3 text-neutral-700 dark:text-neutral-300">
+        We also count page views, article reads and clicks, with an approximate location (country and city), to see what people find useful. This uses no cookies, and we don’t keep your IP address or anything that identifies you. Select “Decline” in the cookie banner and we stop counting your visits.
+      </p>
+      <p className="mt-3 text-neutral-700 dark:text-neutral-300">
         You can change your choice at any time with “Cookie settings” at the bottom of any page.
       </p>
 
@@ -4248,11 +4374,6 @@ function PrivacyPolicy() {
   }
 
 function Terms() {
-  useEffect(() => {
-    document.title = SITE_META[LOCALE]?.terms.title || "Website Terms • WEARD Management";
-    return () => { document.title = "WEARD Management"; };
-  }, []);
-
   const sectionClass = "mt-10 text-xl font-semibold";
   const copyClass = "mt-3 text-neutral-700 dark:text-neutral-300";
   const listClass = "mt-3 list-disc space-y-2 pl-6 text-neutral-700 dark:text-neutral-300";
@@ -4412,6 +4533,7 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
       }
       const response = await fetch(endpoint.href, { method: "POST", headers: { Accept: "application/json" }, body: data });
       if (!response.ok) throw new Error("Email send failed");
+      countClick("Enquiry sent");
       return;
     }
     const response = await fetch(CONTACT_API_URL, {
@@ -5019,6 +5141,7 @@ function Footer({ onNav, onCookies }) {
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm justify-center md:justify-end">
           {LOCALE === "en" && <SiteLink to="work" onNav={onNav} className="underline">Campaigns</SiteLink>}
+          {LOCALE === "en" && <SiteLink to="articles" onNav={onNav} className="underline">Articles</SiteLink>}
           <SiteLink to="contact" onNav={onNav} className="underline">Contact</SiteLink>
           <SiteLink to="privacy" onNav={onNav} className="underline">Privacy</SiteLink>
           <SiteLink to="terms" onNav={onNav} className="underline">Terms</SiteLink>
@@ -5026,6 +5149,12 @@ function Footer({ onNav, onCookies }) {
           <a href="https://www.instagram.com/weardmgmt" target="_blank" rel="noopener noreferrer" className="underline">Instagram</a>
           <a href="https://www.tiktok.com/@weardmgmt" target="_blank" rel="noopener noreferrer" className="underline">TikTok</a>
         </div>
+        {LOCALE === "en" && (
+          <nav aria-label="Launching in the UK" className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400 md:col-span-3 md:justify-start">
+            <span className="w-full text-center font-semibold md:w-auto">Launching in the UK?</span>
+            {MARKETS.map((m) => <SiteLink key={m.key} to={m.key} onNav={onNav} className="underline">{m.name}</SiteLink>)}
+          </nav>
+        )}
       </div>
     </footer>
   );

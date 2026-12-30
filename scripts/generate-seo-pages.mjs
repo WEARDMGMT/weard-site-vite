@@ -5,6 +5,8 @@ import { execSync } from "node:child_process";
 import { ASIANCY_COPY, ASIANCY_LANGS } from "../src/weard/asiancy-i18n.js";
 import { MARKETS, MARKET_STEPS } from "../src/weard/markets.js";
 import { LISTED, STORIES, WORK } from "../src/weard/work.js";
+import { ARTICLES, articleFor, linkParts } from "../src/weard/articles.js";
+import { PAGE_META, creatorTitle } from "../src/weard/page-meta.js";
 import { SITE_META } from "../src/i18n/meta.js";
 import { getMessages } from "../src/i18n/messages.js";
 import { SITE_LOCALES, withLocale } from "../src/i18n/routes.js";
@@ -12,19 +14,19 @@ import { createTranslator } from "../src/i18n/translate.js";
 
 const origin = "https://weardmgmt.com";
 const pages = [
-  ["about", "About WEARD | A Culturally Fluent Talent Company", "Meet WEARD: a highly curated, culturally fluent talent company with exceptional knowledge of the UK–Asia corridor.", "WEARD represents distinctive creators who move culture, building long-term careers and meaningful partnerships across the UK and Asia."],
-  ["roster", "WEARD Creator Roster | Curated Talent Management", "Meet WEARD’s boutique roster of distinctive creators with original perspectives, engaged communities, and stories worth following.", "A curated boutique roster of creators chosen for individuality, cultural fluency, and long-term potential."],
+  ["about", PAGE_META.about.title, PAGE_META.about.description, "WEARD represents distinctive creators who move culture, building long-term careers and meaningful partnerships across the UK and Asia."],
+  ["roster", PAGE_META.roster.title, PAGE_META.roster.description, "A curated boutique roster of creators chosen for individuality, cultural fluency, and long-term potential."],
   ["asiancy", "Asiancy by WEARD | Talent. Culture. Markets.", "Asiancy is WEARD’s UK–Asia market capability, connecting APAC brands, British audiences, and Asian diaspora communities through culture-first influencer marketing.", "Talent. Culture. Markets. UK to Hong Kong, China, Thailand and APAC—and Asian brands and diaspora audiences in the UK."],
-  ["contact", "Contact WEARD | Talent & Influencer Marketing Enquiries", "Contact WEARD about creator representation, brand partnerships, and culture-first influencer marketing across the UK and Asia.", "Talk to WEARD about talent representation, creator partnerships, or a UK–Asia campaign."],
-  ["privacy", "Privacy Policy | WEARD Management", "Read how WEARD Management collects, uses, and protects personal information.", "WEARD Management privacy policy and data protection information."],
-  ["terms", "Website Terms | WEARD Management", "Read the terms governing use of the WEARD Management website.", "Terms governing the use of the WEARD Management website."],
+  ["contact", PAGE_META.contact.title, PAGE_META.contact.description, "Talk to WEARD about talent representation, creator partnerships, or a UK–Asia campaign."],
+  ["privacy", PAGE_META.privacy.title, PAGE_META.privacy.description, "WEARD Management privacy policy and data protection information."],
+  ["terms", PAGE_META.terms.title, PAGE_META.terms.description, "Terms governing the use of the WEARD Management website."],
 ];
 
 // One entry per creator in src/weard/creator-share.json; the preview image comes from
 // scripts/make-share-cards.mjs (public/og/<slug>.jpg).
 const creators = JSON.parse(await readFile("src/weard/creator-share.json", "utf8")).map((c) => [
   `creators/${c.slug}`,
-  `${c.name} | WEARD Creator Roster`,
+  creatorTitle(c.name),
   `${c.name} (${c.handle}): ${c.summary} Represented by WEARD Management.`,
   `${c.name} is part of WEARD’s curated boutique creator roster.`,
   { image: `/og/${c.slug}.jpg`, alt: `${c.name}, ${c.category}, represented by WEARD Management` },
@@ -46,12 +48,27 @@ const bioFor = (name) => {
   const match = at < 0 ? null : rosterBlock.slice(at).match(/bio:\s*"((?:[^"\\]|\\.)*)"/);
   return match ? JSON.parse(`"${match[1]}"`) : "";
 };
+// The roster as the app has it, for audience figures, brands and emails. Pictures aren't needed here.
+const anyMedia = new Proxy({}, { get: () => anyMedia });
+const roster = new Function("MEDIA", `return ${rosterBlock.slice(rosterBlock.indexOf("["))}\n]`)(anyMedia);
+const creatorFacts = (c) => {
+  const r = roster.find((o) => o.name === c.name) || {};
+  const a = r.audience_insights;
+  const markets = a?.top_countries || [a?.top_location, a?.second_location].filter(Boolean);
+  const audience = !a?.top_location ? "" : `<h2>Audience</h2><ul><li>Top markets: ${markets.map((m) => `${escapeHtml(m.name)} ${m.pct}%`).join(", ")}</li>`
+    + (a.top_city ? `<li>Top city: ${escapeHtml(a.top_city)}</li>` : "") + (a.age_range ? `<li>Main age group: ${escapeHtml(a.age_range)}</li>` : "")
+    + (a.gender_split ? `<li>${a.gender_split.female}% women, ${a.gender_split.male}% men</li>` : "") + `</ul>`;
+  // Entries with a category are types of brand that would suit them, not past work.
+  const brands = [...new Set([...(r.collaboration_groups || []).flatMap((g) => g.brands), ...(r.recent_campaigns || []).filter((o) => !o.category).map((o) => o.brand)])];
+  return audience + (brands.length ? `<h2>Brands ${escapeHtml(c.name)} has worked with</h2><p>${brands.map(escapeHtml).join(", ")}</p>` : "")
+    + `<h2>Book ${escapeHtml(c.name)}</h2><p>${escapeHtml(c.name)} is managed by WEARD Management. For campaigns, events and ambassadorships, ${r.email ? `email <a href="mailto:${r.email}">${r.email}</a> or ` : ""}<a href="/contact">send us a brief</a>.</p>`;
+};
 // "Comedy" becomes "Comedy creator"; "Actress & creator" already says it.
 const asCreator = (category) => (/creator$/i.test(category) ? category : `${category} creator`);
 const compact = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
-const navHtml = `<nav aria-label="Primary"><a href="/">Home</a> <a href="/about">About Us</a> <a href="/roster">Roster</a> <a href="/work">Campaigns</a> <a href="/asiancy">Asiancy</a> <a href="/contact">Contact</a></nav>`;
+const navHtml = `<nav aria-label="Primary"><a href="/">Home</a> <a href="/about">About Us</a> <a href="/roster">Roster</a> <a href="/work">Campaigns</a> <a href="/asiancy">Asiancy</a> <a href="/articles">Articles</a> <a href="/contact">Contact</a></nav>`;
 const rosterLinks = `<h2>Our creators</h2><ul>${share.map((c) => `<li><a href="/creators/${c.slug}">${escapeHtml(c.name)}</a>: ${escapeHtml(c.category)}. ${escapeHtml(c.summary)}</li>`).join("")}</ul>`;
-const footerHtml = `<footer><p><a href="/work">Campaigns</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:info@weardmgmt.com">info@weardmgmt.com</a></p><p>© WEARD Management Limited</p></footer>`;
+const footerHtml = `<footer><p>Launching in the UK? ${MARKETS.map((m) => `<a href="${m.path}">${escapeHtml(m.name)}</a>`).join(" · ")}</p><p><a href="/work">Campaigns</a> · <a href="/articles">Articles</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:info@weardmgmt.com">info@weardmgmt.com</a></p><p>© WEARD Management Limited</p></footer>`;
 const creatorHtml = (c) => {
   const s = stats[c.slug] || {};
   const reach = [
@@ -63,7 +80,7 @@ const creatorHtml = (c) => {
   return `<article><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(asCreator(c.category))} (${escapeHtml(c.handle)}), represented by WEARD Management.</p>`
     + `<p>${escapeHtml(bioFor(c.name) || c.summary)}</p>${reach ? `<ul>${reach}</ul>` : ""}`
     + (WORK.some((w) => w.creators.includes(c.slug)) ? `<h2>Brand deals</h2><ul>${WORK.filter((w) => w.creators.includes(c.slug)).map((w) => `<li><a href="${w.path}">${escapeHtml(w.brand)}: ${escapeHtml(w.title)}</a></li>`).join("")}</ul>` : "")
-    + `<p><a href="/contact">Work with ${escapeHtml(c.name)}</a> · <a href="/roster">See the full roster</a></p></article>`
+    + `${creatorFacts(c)}<p><a href="/roster">See the full roster</a></p></article>`
     + `<h2>More WEARD creators</h2><ul>${share.filter((o) => o.slug !== c.slug).map((o) => `<li><a href="/creators/${o.slug}">${escapeHtml(o.name)}</a></li>`).join("")}</ul>`;
 };
 // Structured data Google reads for creator name searches: a profile page about a Person.
@@ -206,7 +223,7 @@ for (const m of MARKETS) {
 }
 
 // Case studies (English only): the story, results and links to the live posts.
-const WORK_INDEX = { path: "/work", metaTitle: "Influencer Marketing Case Studies | WEARD Management", metaDescription: "Explore influencer marketing campaigns and creator partnerships with Monzo, Disney, IKEA and more across the UK and Asia-Pacific." };
+const WORK_INDEX = { path: "/work", metaTitle: PAGE_META.work.title, metaDescription: PAGE_META.work.description };
 const videos = (w) => (w.parts || [w]).flatMap((o) => o.posts).flatMap((p) => p.items);
 const creatorLink = (slug) => `<a href="/creators/${slug}">${escapeHtml(share.find((c) => c.slug === slug).name)}</a>`;
 for (const w of [WORK_INDEX, ...WORK, ...STORIES]) {
@@ -218,6 +235,7 @@ for (const w of [WORK_INDEX, ...WORK, ...STORIES]) {
       + (w.parts ? w.parts.map((o) => `<h2>${escapeHtml(o.title)}</h2>${o.did.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}`).join("") : `<h2>${escapeHtml(w.headline)}</h2>${w.did.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}`)
       + (w.brands ? `<h2>Brand by brand</h2><ul>${w.brands.map(([b, , v, text]) => `<li>${escapeHtml(b)}: ${v} views. ${escapeHtml(text)}</li>`).join("")}</ul>` : "")
       + (videos(w).length ? `<h2>Videos</h2><ul>${videos(w).map((p) => `<li>${escapeHtml(p.label)}: ${p.links.map((l) => `<a href="${l.url}" rel="noopener">${l.platform}</a>, ${l.views} views`).join("; ")}</li>`).join("")}</ul>` : "")
+      + (articleFor(w.key) ? `<h2>Worth a read</h2><p><a href="${articleFor(w.key).path}">${escapeHtml(articleFor(w.key).title)}</a></p>` : "")
       + `<h2>More campaigns</h2><ul>${LISTED.filter((o) => o !== w).map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a></li>`).join("")}</ul>`;
   let html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(w.metaTitle)}</title>`)
@@ -234,6 +252,32 @@ for (const w of [WORK_INDEX, ...WORK, ...STORIES]) {
   const crumbs = [["Home", "/"], ["Campaigns", "/work"], ...(w === WORK_INDEX ? [] : [[w.title, w.path]])];
   const ld = jsonLd({ "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${origin}${path}` })) });
   await write(join("dist", `${w.path.slice(1)}.html`), html.replace("</head>", () => `${ld}\n  </head>`));
+}
+
+// Articles (English only): full wording, sources and Article details for Google.
+const ARTICLE_INDEX = { path: "/articles", title: "Articles", metaTitle: PAGE_META.articles.title, metaDescription: PAGE_META.articles.description };
+const articleText = (text) => linkParts(text).map((p) => (typeof p === "string" ? escapeHtml(p) : `<a href="${escapeHtml(p[1])}" rel="noopener">${escapeHtml(p[0])}</a>`)).join("");
+const articleList = (items) => `<ul>${items.map((a) => `<li><a href="${a.path}">${escapeHtml(a.title)}</a></li>`).join("")}</ul>`;
+for (const a of [ARTICLE_INDEX, ...ARTICLES]) {
+  const url = `${origin}${a.path}`;
+  const isIndex = a === ARTICLE_INDEX;
+  const inner = isIndex
+    ? `<h1>Articles</h1><p>${escapeHtml(a.metaDescription)}</p>${articleList(ARTICLES)}`
+    : `<article><p><a href="/articles">Articles</a></p><h1>${escapeHtml(a.title)}</h1><p>By WEARD Management</p><p>${escapeHtml(a.lead)}</p>`
+      + a.sections.map(([h, ps]) => `<h2>${escapeHtml(h)}</h2>${ps.map((p) => `<p>${articleText(p)}</p>`).join("")}`).join("")
+      + `<p><a href="${a.cta[1]}">${escapeHtml(a.cta[0])}</a></p></article><h2>More articles</h2>${articleList(ARTICLES.filter((o) => o !== a))}`;
+  let html = template
+    .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(a.metaTitle)}</title>`)
+    .replace(/(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${url}$2`)
+    .replace('<div id="root"></div>', () => fallback(inner));
+  // Link-preview picture, made by scripts/make-article-cards.mjs.
+  const image = `${origin}/og${a.path}.jpg`;
+  const social = { description: a.metaDescription, "og:title": a.metaTitle, "og:description": a.metaDescription, "og:url": url, "twitter:title": a.metaTitle, "twitter:description": a.metaDescription, "og:image": image, "twitter:image": image, "og:image:alt": a.title, "twitter:image:alt": a.title, ...(isIndex ? {} : { "og:type": "article" }) };
+  for (const [name, value] of Object.entries(social)) html = html.replace(new RegExp(`(<meta\\s+(?:property|name)="${name}"\\s+content=")[^"]*("\\s*/?>)`, "s"), (_, x, y) => `${x}${escapeHtml(value)}${y}`);
+  const crumbs = [["Home", "/"], ["Articles", "/articles"], ...(isIndex ? [] : [[a.title, a.path]])];
+  const ld = jsonLd({ "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${origin}${path}` })) })
+    + (isIndex ? "" : jsonLd({ "@type": "Article", "@id": `${url}#article`, headline: a.title, description: a.metaDescription, image, url, inLanguage: "en-GB", ...(a.published ? { datePublished: a.published, dateModified: a.updated || a.published } : {}), author: { "@id": `${origin}/#organization` }, publisher: { "@id": `${origin}/#organization` } }));
+  await write(join("dist", `${a.path.slice(1)}.html`), html.replace("</head>", () => `${ld}\n  </head>`));
 }
 
 // Simplified and Traditional Chinese versions of every page except Asiancy (built below).
@@ -335,7 +379,7 @@ const sitemap = (await readFile("dist/sitemap.xml", "utf8")).replace(/[ \t]*<url
 const creatorUrls = share.map((c) => sitemapUrl(`/creators/${c.slug}`, "monthly", "0.6")).join("");
 const chineseUrls = SITE_LOCALES.filter((l) => l.code !== "en").flatMap((l) => ["/", "/about", "/roster", "/contact", "/privacy", "/terms", ...share.map((c) => `/creators/${c.slug}`)].map((path) => sitemapUrl(withLocale(path, l.code), "monthly", "0.6"))).join("");
 const languageUrls = ASIANCY_LANGS.filter((l) => l.code !== "en").map((l) => sitemapUrl(l.path, "monthly", "0.7")).join("");
-await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${[WORK_INDEX, ...WORK, ...STORIES, ...MARKETS].map((m) => sitemapUrl(m.path, "monthly", "0.8")).join("")}${creatorUrls}${languageUrls}${chineseUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
+await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${[WORK_INDEX, ...WORK, ...STORIES, ...MARKETS, ARTICLE_INDEX, ...ARTICLES].map((m) => sitemapUrl(m.path, "monthly", "0.8")).join("")}${creatorUrls}${languageUrls}${chineseUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
 
 // /llms.txt and /llms-full.txt: a plain-text summary of WEARD for AI tools. The creator list comes from
 // creator-share.json and the Asiancy text from asiancy-i18n.js, so both stay in step with the site.
@@ -364,6 +408,10 @@ await writeFile("dist/llms.txt", `# WEARD Management
 ## Case studies
 
 ${WORK.map((w) => `- [${w.brand}: ${w.title}](${origin}${w.path}): ${w.intro.replaceAll("\n", " ")} ${w.fact.join(" ")}.`).join("\n")}
+
+## Articles
+
+${ARTICLES.map((a) => `- [${a.title}](${origin}${a.path}): ${a.metaDescription}`).join("\n")}
 
 ## Launching in the UK, by home market
 
