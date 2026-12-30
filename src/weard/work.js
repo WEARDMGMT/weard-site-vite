@@ -33,28 +33,33 @@ export const ALL_WORK = [
     key: "work-monzo", path: "/work/monzo", category: "Money & apps", brand: "Monzo",
     logo: "/media/logos/monzo.svg", ...media("monzo"),
     creators: [OTF], markets: [],
-    title: "From one campaign to brand ambassadors",
+    title: "The Olives’ journey with Monzo",
     fact: ["14.2M", "views across seven videos"],
     metaTitle: "Monzo Family Influencer Campaign & Ambassadorship | WEARD",
-    metaDescription: "How The Olive Tree Family went from a Monzo for Under 16s campaign to becoming official Monzo ambassadors, with WEARD Management.",
-    intro: "The Olive Tree Family showed parents how Monzo fits into everyday family life. Then Monzo made them ambassadors.",
+    metaDescription: "Follow The Olive Tree Family’s journey as Monzo ambassadors, from pocket money and savings to a family trip, with WEARD Management.",
+    intro: "The Olive Tree Family are Monzo ambassadors. Their videos show how Monzo fits into everyday family life, from pocket money to a big family trip.",
     headline: "A real family, saving for a real trip",
     did: [
       "The first video, on money skills for kids, reached 8.1M views. The second, on little savings habits, added 4.6M.",
-      "The family came back with pocket money, savings goals and a day at the Big Feastival. Then Monzo made them ambassadors, and they shared the trip they’d saved for: two weeks in Shenzhen and Hong Kong.",
+      "Pocket money, savings goals and a day at the Big Feastival followed, then the trip they’d saved for: two weeks in Shenzhen and Hong Kong.",
     ],
     results: [["14.2M", "views across Instagram and TikTok"], ["7", "videos"], ["1.5x", "their usual Reel views on the ambassador announcement"]],
     posts: [
-      { stage: "Before the ambassadorship", items: [
-        post("Money skills for kids", OTF, "17 Feb 2026", "DU3WqO3DV6d", ig("6.4M", "DU3WqO3DV6d"), tt("1.7M", "theolivetreefamily", "7607866210595753238")),
-        post("Little savings habits", OTF, "19 Feb 2026", "DU7-WVtjciN", ig("1.4M", "DU7-WVtjciN"), tt("3.2M", "theolivetreefamily", "7608531408339897622")),
-        post("Automatic pocket money", OTF, "24 Aug 2026", "Dca0PostrSI", ig("876K", "Dca0PostrSI")),
-        post("Saving towards a goal", OTF, "1 Sep 2026", "DcvZ-dDNtY0", ig("294K", "DcvZ-dDNtY0"), tt("353K", "theolivetreefamily", "7680507996295810307")),
-        post("A day at the Big Feastival", OTF, "17 Sep 2026", "DdY8M5WNr8K", ig("5.9K", "DdY8M5WNr8K")),
-      ] },
-      { stage: "As official ambassadors", items: [
-        post("The big announcement", OTF, "26 Oct 2026", "De9fzVdtMtT", ig("34.4K", "De9fzVdtMtT"), tt("5K", "theolivetreefamily", "7701408854319385878")),
-        post("The trip they saved for", OTF, "19 Dec 2026", "DhH9pc2toLR", ig("9.6K", "DhH9pc2toLR")),
+      { stage: "What each video touches on", items: [
+        { ...post("Money skills for kids", OTF, "17 Feb 2026", "DU3WqO3DV6d", ig("6.4M", "DU3WqO3DV6d"), tt("1.7M", "theolivetreefamily", "7607866210595753238")),
+          about: "Giving kids their own card and app, with parents able to see spending and set limits." },
+        { ...post("Little savings habits", OTF, "19 Feb 2026", "DU7-WVtjciN", ig("1.4M", "DU7-WVtjciN"), tt("3.2M", "theolivetreefamily", "7608531408339897622")),
+          about: "Getting kids interested in saving, and watching small amounts add up." },
+        { ...post("Automatic pocket money", OTF, "24 Aug 2026", "Dca0PostrSI", ig("876K", "Dca0PostrSI")),
+          about: "Setting pocket money to send itself, so nobody has to remember pocket money day." },
+        { ...post("Saving towards a goal", OTF, "1 Sep 2026", "DcvZ-dDNtY0", ig("294K", "DcvZ-dDNtY0"), tt("353K", "theolivetreefamily", "7680507996295810307")),
+          about: "Their eldest putting part of his pocket money towards his first smartwatch." },
+        { ...post("A day at the Big Feastival", OTF, "17 Sep 2026", "DdY8M5WNr8K", ig("5.9K", "DdY8M5WNr8K")),
+          about: "A family festival day, and a little more independence with a card of his own." },
+        { ...post("The big announcement", OTF, "26 Oct 2026", "De9fzVdtMtT", ig("34.4K", "De9fzVdtMtT"), tt("5K", "theolivetreefamily", "7701408854319385878")),
+          about: "Sharing the news that they’re Monzo ambassadors, and Ken’s launch lunch in London." },
+        { ...post("The trip they saved for", OTF, "19 Dec 2026", "DhH9pc2toLR", ig("9.6K", "DhH9pc2toLR")),
+          about: "Two weeks in Shenzhen and Hong Kong, from the holiday Pot to spending abroad." },
       ] },
     ],
   },
@@ -66,7 +71,7 @@ export const ALL_WORK = [
     fact: ["141K", "views across four adventures"],
     metaTitle: "Klook Travel Creator Campaigns in Asia & Europe | WEARD",
     metaDescription: "How UK creators Jenna Chan and JNO PWNR showed what you can book with Klook, from China and Japan to Disneyland Paris, with WEARD Management.",
-    intro: "Jenna took Klook across China and Japan. JNO used it for a surprise trip to Disneyland Paris.",
+    intro: "Jenna took Klook across China and Japan.\nJNO used it for a surprise trip to Disneyland Paris.",
     headline: "From sumo in Kyoto to a parade in Paris",
     did: [
       "Jenna’s trip to see sumo wrestling in Kyoto reached 113K views. She also watched Hangzhou’s show on the water and crossed China in business class, by high-speed train.",
@@ -117,7 +122,7 @@ export const ALL_WORK = [
     fact: ["921K", "views across two creators"],
     metaTitle: "Kitchen Joy UK Food Influencer Campaign | WEARD",
     metaDescription: "How Jenna Chan and Very British Problems introduced Kitchen Joy’s Asian ready meals and noodles to UK shoppers, with WEARD Management.",
-    intro: "Rob showed how a Brit really cooks Asian food. Jenna came home from Asia and went straight to the noodles.",
+    intro: "Rob showed how a Brit really cooks Asian food.\nJenna came home from Asia and went straight to the noodles.",
     headline: "One kitchen disaster. One noodle obsession",
     did: [
       "Rob loses the wok, chops the chillies and rubs his eyes. Then he remembers Kitchen Joy is in the freezer.",
@@ -158,7 +163,7 @@ export const ALL_WORK = [
     fact: ["892K", "views across two creators"],
     metaTitle: "Highland Titles UK Gifting Campaign | WEARD",
     metaDescription: "How The Olive Tree Family and Very British Problems made a souvenir plot of Scottish land feel like a real gift for Highland Titles, with WEARD Management.",
-    intro: "A family went to find their plot of Scottish land. Rob from Very British Problems simply demanded that everyone bow.",
+    intro: "A family went to find their plot of Scottish land.\nRob from Very British Problems simply demanded that everyone bow.",
     headline: "“I am now a lord! Bow to me!”",
     did: [
       "Rob made his announcement in a party hat, just in time for Christmas shopping.",
@@ -211,7 +216,8 @@ export const ALL_WORK = [
     headline: "Picture it in your own wardrobe",
     did: [
       "Tiger Mist booked Sophia, then came back twice more. Those videos alone have reached 13.6M views.",
-      "Showpo added 4.5M across three videos, and Darc Sport chose her for its Von Dutch collection. Every video was kept simple: one outfit, one song and a few seconds to see how it looks in real life.",
+      "Showpo added 4.5M across three videos, and Darc Sport chose her for its Von Dutch collection.",
+      "Every video was kept simple: one outfit, one song and a few seconds to see how it looks in real life.",
     ],
     results: [["21.9M", "views across TikTok and Instagram"], ["6", "fashion brands"], ["3", "campaigns with Tiger Mist"]],
     note: `${AS_OF} The picture is from a later video.`,
@@ -236,7 +242,8 @@ export const ALL_WORK = [
     intro: "A family in Poland, a Korean going home and a money-savvy traveller. Each needed data the moment they landed.",
     headline: "Lost in Gdańsk? Not this time",
     did: [
-      "The Olive Tree Family used Simify to find their way around Gdańsk with two children. Sumin turned hers on in Korea, then used it for taxis, maps and a lot of food.",
+      "The Olive Tree Family used Simify to find their way around Gdańsk with two children.",
+      "Sumin turned hers on in Korea, then used it for taxis, maps and a lot of food.",
       "JNO made it one of his three ways to save money while travelling.",
     ],
     results: [["864K", "views across three Reels"], ["3", "creators"], ["654K", "views on the family’s Poland trip"]],
@@ -258,7 +265,8 @@ export const ALL_WORK = [
     headline: "Win the car. Try the car. Disagree about the car",
     did: [
       "The Olive Tree Family gave their followers the chance to win a BYD Dolphin Surf. The TikTok reached 2.2M views.",
-      "Then Ken and Lynsay set out to choose the next family car, his way and hers. JNO got behind the wheel at Autotrader’s electric car event and looked at the running costs.",
+      "Then Ken and Lynsay set out to choose the next family car, his way and hers.",
+      "JNO got behind the wheel at Autotrader’s electric car event and looked at the running costs.",
     ],
     results: [["2.2M", "views on the giveaway TikTok"], ["3", "videos"], ["2", "creators"]],
     posts: [{ stage: "Watch the videos", items: [
@@ -365,7 +373,7 @@ export const ALL_WORK = [
     fact: ["423K", "views across two creators"],
     metaTitle: "Yepoda Korean Skincare Influencer Campaign | WEARD",
     metaDescription: "How Sumin of Very British Korean and Alissa Eady shared Yepoda’s K-beauty routines with their followers, with WEARD Management.",
-    intro: "Sumin grew up with Korean skincare. Alissa made it part of getting ready. Together they showed Yepoda in two very different routines.",
+    intro: "Sumin grew up with Korean skincare.\nAlissa made it part of getting ready.\nTogether they showed Yepoda in two very different routines.",
     headline: "Sumin knows the steps. Rob is learning",
     did: [
       "Sumin showed the routine she does every morning and night, with her husband Rob following along. The Reel reached 251K views.",
@@ -426,7 +434,8 @@ export const ALL_WORK = [
     headline: "Don’t forget my chocolate",
     did: [
       "Sumin, forever losing her phone, used the app to spot Rob in the shop and ask for chocolate. Rob was just glad not to be the person who rings every ten minutes.",
-      "The Olive Tree Family spoke to parents about giving children more freedom. Together, the three Reels reached 146K views.",
+      "The Olive Tree Family spoke to parents about giving children more freedom.",
+      "Together, the three Reels reached 146K views.",
     ],
     results: [["3", "creators"], ["146K", "views across three Reels"], ["88.2K", "views on Rob’s Reel"]],
     posts: [{ stage: "Watch all three", items: [

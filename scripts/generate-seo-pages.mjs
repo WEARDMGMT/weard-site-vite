@@ -356,7 +356,7 @@ await writeFile("dist/llms.txt", `# WEARD Management
 
 ## Case studies
 
-${WORK.map((w) => `- [${w.brand}: ${w.title}](${origin}${w.path}): ${w.intro} ${w.fact.join(" ")}.`).join("\n")}
+${WORK.map((w) => `- [${w.brand}: ${w.title}](${origin}${w.path}): ${w.intro.replaceAll("\n", " ")} ${w.fact.join(" ")}.`).join("\n")}
 
 ## Launching in the UK, by home market
 

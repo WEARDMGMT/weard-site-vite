@@ -2410,6 +2410,7 @@ function PostSlider({ work, stage, items }) {
               )}
               <div className="work-posts__text">
                 <strong>{p.label}</strong>
+                {p.about && <span>{p.about}</span>}
                 {work.creators.length > 1 && <span>{creatorFor(p.by).name}</span>}
                 <span className="work-posts__views"><b>{p.views}</b> {p.links.length > 1 ? "total views" : "views"}</span>
                 {p.links.map((l) => (
@@ -2497,7 +2498,7 @@ function WorkPage({ work, onNav }) {
         {work.posts.map(({ stage, items }) => <PostSlider key={work.key + stage} work={work} stage={stage} items={items} />)}
 
         {others.length > 0 && (
-          <section className="work-block" aria-labelledby="more-work">
+          <section className="work-block work-block--more" aria-labelledby="more-work">
             <h2 id="more-work">More work</h2>
             <WorkCards items={others} onNav={onNav} />
           </section>
@@ -2560,7 +2561,7 @@ function StoryPage({ story, at, onNav }) {
           </article>
         ))}
         {others.length > 0 && (
-          <section className="work-block" aria-labelledby="more-work">
+          <section className="work-block work-block--more" aria-labelledby="more-work">
             <h2 id="more-work">More work</h2>
             <WorkCards items={others} onNav={onNav} />
           </section>
@@ -3444,13 +3445,16 @@ function BrandPartnerships({ onNav }) {
           <h2 id="home-brand-proof">Trusted by brands<br />that shape culture.</h2>
           <p>Our creators build considered partnerships across beauty, entertainment, lifestyle and beyond.</p>
         </div>
-        <div className="brand-proof__logos">
-          {featuredBrands.map((brand) => (
-            <div key={brand.name} className="brand-proof__logo-card">
-              <img src={brand.logo} alt={brand.name} loading="lazy" decoding="async" />
-            </div>
-          ))}
-        </div>
+        {/* English shows the campaigns just above, so only the other languages need the logos. */}
+        {LOCALE !== "en" && (
+          <div className="brand-proof__logos">
+            {featuredBrands.map((brand) => (
+              <div key={brand.name} className="brand-proof__logo-card">
+                <img src={brand.logo} alt={brand.name} loading="lazy" decoding="async" />
+              </div>
+            ))}
+          </div>
+        )}
         <button type="button" onClick={() => onNav?.("contact")} className="brand-proof__cta">
           Start a partnership <ArrowRight size={16} />
         </button>
