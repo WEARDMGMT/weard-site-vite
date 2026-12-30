@@ -2269,7 +2269,7 @@ function WorkIndex({ onNav }) {
           ))}
         </div>
         {STORIES.filter((s) => s.category === category).map((s) => (
-          <SiteLink key={s.key} to={s.key} onNav={onNav} className="market-button">See the full eSIM story <ArrowRight size={16} aria-hidden="true" /></SiteLink>
+          <SiteLink key={s.key} to={s.key} onNav={onNav} className="market-button">See the full {s.name} story <ArrowRight size={16} aria-hidden="true" /></SiteLink>
         ))}
         <div className="work-index"><WorkCards items={items} onNav={onNav} /></div>
       </div>
@@ -2859,7 +2859,6 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
         </div>
       </div>
 
-      <BrandPartnerships onNav={onNav} />
       {LOCALE === "en" && WORK.length > 0 && (
         <section className="work-home" aria-labelledby="home-work">
           <div className="work-home__inner">
@@ -2872,6 +2871,7 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
           </div>
         </section>
       )}
+      <BrandPartnerships onNav={onNav} />
     </section>
   );
 }

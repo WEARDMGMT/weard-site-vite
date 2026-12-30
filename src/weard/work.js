@@ -247,7 +247,7 @@ export const ALL_WORK = [
     ] }],
   },
   {
-    key: "work-autotrader", path: "/work/autotrader", category: "Cars", brand: "Autotrader",
+    key: "work-autotrader", path: "/work/autotrader", story: "work-cars", category: "Cars", brand: "Autotrader",
     logo: "/media/logos/autorader.png", image: "/media/work/autotrader.jpg", video: "/media/work/posts/7670583277589155094.mp4", loop: "/media/work/autotrader-loop.mp4",
     creators: [OTF, JNO], markets: [],
     title: "Behind the wheel with Autotrader",
@@ -285,22 +285,38 @@ export const ALL_WORK = [
     posts: [{ stage: "See the post", items: [post("3 ways I save money shopping online", JNO, "8 Dec 2026", "", tt("683.8K", "jno_pwnr", "7716947285128580391"), ig("334K", "DgsSH3NqQr6"))] }],
   },
   {
-    key: "work-byd", path: "/work/byd", category: "Cars", brand: "BYD",
+    key: "work-byd", path: "/work/byd", story: "work-cars", category: "Cars", brand: "BYD",
     logo: "/media/logos/byd.png", image: "/media/work/byd.jpg", video: "/media/work/posts/DaKnL4mtIEL.mp4", loop: "/media/work/byd-loop.mp4",
     creators: [OTF], markets: ["chinese-brands"],
     title: "Switching to hybrid, as a family",
     fact: ["817K", "views on one car review"],
     metaTitle: "BYD Hybrid Car Influencer Campaign UK | WEARD",
-    metaDescription: "How The Olive Tree Family showed BYD’s hybrid and electric cars in everyday family life, with WEARD Management.",
-    intro: "The Olive Tree Family took BYD’s cars out on real roads, with real car seats and real questions.",
+    metaDescription: "How The Olive Tree Family put BYD’s Atto 2 DM-i hybrid to the test in everyday family life, with WEARD Management.",
+    intro: "The Olive Tree Family took BYD’s new hybrid out on real roads, with real car seats and real questions.",
     headline: "Real roads, real car seats, real questions",
     did: [
       "Ken’s full review of the BYD Atto 2 DM-i covers the drive, the screen, the charging and how electric and petrol work together. It reached 817K views.",
-      "The family also spent Chinese New Year with the all-electric BYD Sealion 7 from Arnold Clark.",
     ],
-    results: [["817K", "views on the Atto 2 review"], ["845K", "views across both videos"], ["2", "BYD models shown"]],
-    posts: [{ stage: "Watch the videos", items: [
+    results: [["817K", "views across TikTok and Instagram"], ["805.7K", "views on TikTok alone"]],
+    posts: [{ stage: "See the post", items: [
       post("BYD Atto 2 DM-i review", OTF, "29 Jun 2026", "DaKnL4mtIEL", tt("805.7K", "theolivetreefamily", "7656758684554415382"), ig("11K", "DaKnL4mtIEL")),
+    ] }],
+  },
+  {
+    key: "work-arnold-clark", path: "/work/arnold-clark", unlisted: true, story: "work-cars", category: "Cars", brand: "Arnold Clark",
+    logo: "/media/logos/arnold-clark.png", image: "/media/work/posts/DVOIunwjS6G.jpg", video: "/media/work/posts/DVOIunwjS6G.mp4",
+    creators: [OTF], markets: [],
+    title: "Chinese New Year on the road",
+    fact: ["28.3K", "views across Instagram and TikTok"],
+    metaTitle: "Arnold Clark Electric Car Influencer Campaign | WEARD",
+    metaDescription: "How The Olive Tree Family spent Chinese New Year with an electric car from Arnold Clark, with WEARD Management.",
+    intro: "The Olive Tree Family picked up a BYD Sealion 7 from Arnold Clark and took it out for Chinese New Year.",
+    headline: "One showroom, two child seats, one day out",
+    did: [
+      "Ken started in the showroom, then put the car through a real family day around Glasgow: child seats in, the big screen turned round for the map, and a stop to charge.",
+    ],
+    results: [["28.3K", "views across Instagram and TikTok"], ["1", "family day out"]],
+    posts: [{ stage: "See the post", items: [
       post("Chinese New Year with the Sealion 7", OTF, "26 Feb 2026", "DVOIunwjS6G", ig("22.4K", "DVOIunwjS6G"), tt("5.9K", "theolivetreefamily", "7611702143338204438")),
     ] }],
   },
@@ -484,11 +500,18 @@ export const LISTED = WORK.filter((w) => !w.unlisted);
 // Totals are added up from the posts, so they always match the brands on show.
 export const STORIES = [
   {
-    key: "work-esims", path: "/work/esims", category: "eSIMs", name: "eSIMs",
+    key: "work-esims", path: "/work/esims", category: "eSIMs", name: "eSIM",
     title: "Online from the moment you land",
     metaTitle: "Travel eSIM Influencer Campaigns | WEARD",
     metaDescription: "How WEARD creators showed Simify and Nomad eSIMs working on real trips in Europe and Asia.",
     intro: "A family, a solo food lover and a Korean going home all need data when they land. Our creators showed it working on real trips.",
+  },
+  {
+    key: "work-cars", path: "/work/cars", category: "Cars", name: "car",
+    title: "Cars, put through real life",
+    metaTitle: "Automotive Influencer Campaigns UK | WEARD",
+    metaDescription: "How WEARD creators worked with Autotrader, BYD and Arnold Clark on electric and hybrid car campaigns in the UK.",
+    intro: "A car to give away, a hybrid to review and a new electric car for Chinese New Year. Our creators tested them the way people really use them.",
   },
 ].map((s) => {
   const parts = WORK.filter((w) => w.story === s.key);
