@@ -2271,7 +2271,7 @@ function WorkIndex({ onNav }) {
   const [category, setCategory] = useState("");
   const items = category ? LISTED.filter((w) => w.category === category) : LISTED;
   return (
-    <section className="dark asiancy-page culture-page market-page work-page">
+    <section className="dark asiancy-page culture-page market-page work-page work-page--index">
       <div className="asiancy-noise" aria-hidden="true" />
       <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
       <div className="asiancy-shell">
@@ -2417,6 +2417,7 @@ function PostSlider({ work, stage, items }) {
                 </div>
               )}
               <div className="work-posts__text">
+                {p.tag && <em>{p.tag}</em>}
                 <strong>{p.label}</strong>
                 {p.about && <span>{p.about}</span>}
                 {work.creators.length > 1 && <span>{creatorFor(p.by).name}</span>}

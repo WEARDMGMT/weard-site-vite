@@ -1319,6 +1319,7 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 }
 .work-posts__text { display: flex; flex: 1; flex-direction: column; gap: .6rem; padding: 1.2rem; }
 .work-posts strong { color: #fff; font-size: 1.1rem; font-weight: 800; line-height: 1.25; }
+.work-posts em { margin-bottom: -.25rem; color: rgba(255,255,255,.72); font-size: .82rem; font-style: normal; font-weight: 600; }
 .work-posts__views { margin-top: auto; padding-top: .4rem; }
 .work-posts__views b { color: #b8ff36; font-size: 1.6rem; font-weight: 850; }
 .work-posts a { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .5rem .9rem; border-radius: .8rem; background: #262626; color: #fff; font-weight: 650; transition: background .2s; }
@@ -1390,3 +1391,11 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 }
 
 @media (min-width: 801px) { .work-cards[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Our work: less space above the title, and wide screens get wider content with four cards in a row. */
+.work-page--index .market-hero { padding-top: 0; margin-top: 0; min-height: 0; }
+@media (min-width: 1500px) {
+  .work-page--index .asiancy-shell { width: min(1680px, calc(100% - 8rem)); }
+  .work-index .work-cards[data-count] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body:has(.work-page--index) > #root header.sticky > div:first-child { max-width: min(1744px, calc(100% - 4rem)); }
+}

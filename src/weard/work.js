@@ -100,19 +100,13 @@ export const ALL_WORK = [
       "At Christmas, Night at the Museum on Disney+ turned into a trip to a real one. Then the tree went up, the pyjamas went on and it was time for another film.",
     ],
     results: [["13.8M", "views across five videos"], ["3", "campaigns"], ["100K+", "likes"]],
-    posts: [
-      { stage: "Disney+ Christmas", items: [
-        post("From film night to the museum", OTF, "9 Dec 2025", "7581901907044683030", tt("4.6M", "theolivetreefamily", "7581901907044683030")),
-        post("Tree, pyjamas and a Christmas film", OTF, "10 Dec 2025", "7582266381387746582", tt("2.4M", "theolivetreefamily", "7582266381387746582")),
-      ] },
-      { stage: "Disney and Pixar’s Hoppers", items: [
-        post("Do animals have best friends?", OTF, "24 Feb 2026", "7610481908308380950", tt("3.5M", "theolivetreefamily", "7610481908308380950")),
-        post("Which animal would you be?", OTF, "25 Feb 2026", "7610833707548691734", tt("3M", "theolivetreefamily", "7610833707548691734")),
-      ] },
-      { stage: "The Fantastic Four: First Steps", items: [
-        post("What makes a hero?", OTF, "5 Nov 2025", "DQq6z5BDQYe", tt("279.5K", "theolivetreefamily", "7569179906974747926"), ig("11.9K", "DQq6z5BDQYe")),
-      ] },
-    ],
+    posts: [{ stage: "Five videos, three stories", items: [
+      { ...post("From film night to the museum", OTF, "9 Dec 2025", "7581901907044683030", tt("4.6M", "theolivetreefamily", "7581901907044683030")), tag: "Disney+ Christmas" },
+      { ...post("Tree, pyjamas and a Christmas film", OTF, "10 Dec 2025", "7582266381387746582", tt("2.4M", "theolivetreefamily", "7582266381387746582")), tag: "Disney+ Christmas" },
+      { ...post("Do animals have best friends?", OTF, "24 Feb 2026", "7610481908308380950", tt("3.5M", "theolivetreefamily", "7610481908308380950")), tag: "Disney and Pixar’s Hoppers" },
+      { ...post("Which animal would you be?", OTF, "25 Feb 2026", "7610833707548691734", tt("3M", "theolivetreefamily", "7610833707548691734")), tag: "Disney and Pixar’s Hoppers" },
+      { ...post("What makes a hero?", OTF, "5 Nov 2025", "DQq6z5BDQYe", tt("279.5K", "theolivetreefamily", "7569179906974747926"), ig("11.9K", "DQq6z5BDQYe")), tag: "The Fantastic Four: First Steps" },
+    ] }],
   },
   {
     key: "work-kitchen-joy", path: "/work/kitchen-joy", category: "Food & drink", brand: "Kitchen Joy",
@@ -191,16 +185,12 @@ export const ALL_WORK = [
       "Back home, the soft toys moved into the children’s bedroom. The family also shared IKEA’s headquarters, hotel and museum.",
     ],
     results: [["309K", "views on the campaign Reel"], ["13x", "the family’s usual Reel views"], ["185", "shares of the Reel"]],
-    posts: [
-      { stage: "The campaign", items: [
-        post("A ticket to the Himalayas", OTF, "1 Oct 2026", "Dd8-RJFtFzf", ig("309K", "Dd8-RJFtFzf"), tt("17K", "theolivetreefamily", "7692098871438363907")),
-      ] },
-      { stage: "From the same trip", items: [
-        post("Inside IKEA’s headquarters", OTF, "7 May 2026", "DYDW6zLNFQm", ig("15.3K", "DYDW6zLNFQm")),
-        post("A night at the IKEA Hotel", OTF, "9 May 2026", "DYG-VlhtgvK", ig("32.2K", "DYG-VlhtgvK"), tt("37.2K", "theolivetreefamily", "7637788147522276630")),
-        post("The IKEA Museum", OTF, "3 Oct 2026", "7692363536344960259", tt("14.2K", "theolivetreefamily", "7692363536344960259")),
-      ] },
-    ],
+    posts: [{ stage: "Watch the videos", items: [
+      { ...post("A ticket to the Himalayas", OTF, "1 Oct 2026", "Dd8-RJFtFzf", ig("309K", "Dd8-RJFtFzf"), tt("17K", "theolivetreefamily", "7692098871438363907")), tag: "The campaign" },
+      { ...post("Inside IKEA’s headquarters", OTF, "7 May 2026", "DYDW6zLNFQm", ig("15.3K", "DYDW6zLNFQm")), tag: "From an IKEA trip" },
+      { ...post("A night at the IKEA Hotel", OTF, "9 May 2026", "DYG-VlhtgvK", ig("32.2K", "DYG-VlhtgvK"), tt("37.2K", "theolivetreefamily", "7637788147522276630")), tag: "From an IKEA trip" },
+      { ...post("The IKEA Museum", OTF, "3 Oct 2026", "7692363536344960259", tt("14.2K", "theolivetreefamily", "7692363536344960259")), tag: "From an IKEA trip" },
+    ] }],
   },
   {
     // Results only: Sophia was 17 in all of these videos, so no clips, stills or links to them.
