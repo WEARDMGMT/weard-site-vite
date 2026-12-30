@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
 import { PAGE_META, creatorTitle } from "./page-meta.js";
-import { MARKETS, MARKET_STEPS, marketFromPath } from "./markets.js";
+import { LANDING, MARKETS, MARKET_STEPS, UGC, marketFromPath } from "./markets.js";
 import { ownClip, homePicks, LISTED, STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
 import { countClick, countView, watchClicks, watchReading } from "./count.js";
 import { ARTICLES, articleFor, articleFromPath, linkParts, minutesToRead } from "./articles.js";
@@ -875,7 +875,7 @@ const PAGE_PATHS = {
   privacy: "/privacy",
   terms: "/terms",
   asiancy: "/asiancy",
-  ...Object.fromEntries([...MARKETS, ...WORK, ...STORIES, ...ARTICLES].map((m) => [m.key, m.path])),
+  ...Object.fromEntries([...LANDING, ...WORK, ...STORIES, ...ARTICLES].map((m) => [m.key, m.path])),
   articles: "/articles",
   ...(WORK.length > 0 && { work: "/work" }),
 };
@@ -1222,7 +1222,7 @@ useEffect(() => {
         description:
           "Asiancy is WEARD’s UK–Asia market capability, connecting APAC brands, British audiences, and Asian diaspora communities through culture-first influencer marketing.",
       },
-      ...Object.fromEntries(MARKETS.map((m) => [m.key, { title: m.metaTitle, description: m.metaDescription }])),
+      ...Object.fromEntries(LANDING.map((m) => [m.key, { title: m.metaTitle, description: m.metaDescription }])),
       ...Object.fromEntries([...WORK, ...STORIES, ...ARTICLES].map((w) => [w.key, { title: w.metaTitle, description: w.metaDescription }])),
     };
     const asiancyLanguage = ASIANCY_LANGS.find((l) => l.code === asiancyLang) || ASIANCY_LANGS[0];
@@ -1338,7 +1338,7 @@ useEffect(() => {
               <Asiancy onNav={navigate} lang={asiancyLang} onLang={(code) => navigate("asiancy", { lang: code, path: ASIANCY_LANGS.find((l) => l.code === code).path })} />
             </motion.section>
           )}
-          {MARKETS.filter((m) => m.key === activePage).map((m) => (
+          {LANDING.filter((m) => m.key === activePage).map((m) => (
             <motion.section key={m.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <MarketPage market={m} onNav={navigate} />
             </motion.section>
@@ -2409,7 +2409,7 @@ function WorkCards({ items, onNav, creator, still }) {
     <div className="work-cards" data-count={items.length}>
       {items.map((w) => (
         <SiteLink key={w.key} to={w.key} onNav={onNav} className="work-card">
-          <span className="work-card__media">{still ? <WorkStill work={w} /> : <WorkClip work={w} creator={creator} />}</span>
+          <span className="work-card__media">{still ? <WorkStill work={w} /> : <WorkClip work={w} creator={typeof creator === "function" ? creator(w) : creator} />}</span>
           <span className="work-card__text">
             <WorkLogo work={w} />
             <strong>{w.title}</strong>
@@ -2772,29 +2772,31 @@ function MarketPage({ market, onNav }) {
   const creators = market.creators
     .map(([slug, why]) => [STARTER_CREATORS.find((c) => creatorSlug(c) === slug), why])
     .filter(([c]) => c && !HIDDEN_FROM_ROSTER.includes(creatorSlug(c)));
+  const work = market.work ? market.work.map((key) => LISTED.find((w) => w.key === key)).filter(Boolean) : LISTED.filter((w) => w.markets.includes(market.key));
+  const closing = market.closing || ["Plan your", "UK launch."];
   return (
     <section className="dark asiancy-page culture-page market-page">
       <div className="asiancy-noise" aria-hidden="true" />
       <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
       <div className="asiancy-shell">
         <header className="market-hero">
-          <p className="asiancy-section-label"><SiteLink to="asiancy" onNav={onNav}>Asiancy by WEARD</SiteLink></p>
+          <p className="asiancy-section-label">{market.label || <SiteLink to="asiancy" onNav={onNav}>Asiancy by WEARD</SiteLink>}</p>
           <h1>{market.title[0]} <em>{market.title[1]}</em></h1>
           <p>{market.answer}</p>
-          <SiteLink to="contact" onNav={onNav} className="market-button">Tell us about your launch <ArrowRight size={16} aria-hidden="true" /></SiteLink>
+          <SiteLink to="contact" onNav={onNav} className="market-button">{market.cta || "Tell us about your launch"} <ArrowRight size={16} aria-hidden="true" /></SiteLink>
         </header>
 
         <section className="asiancy-deliverables asiancy-launch" aria-labelledby="market-points">
           <div>
-            <p className="asiancy-section-label">Before you launch</p>
+            <p className="asiancy-section-label">{market.pointsLabel || "Before you launch"}</p>
             <h2 id="market-points">{market.pointsTitle[0]} {market.pointsTitle[1]}</h2>
           </div>
           <ol>{market.points.map(([title, body]) => <li key={title}><strong>{title}</strong><span>{body}</span></li>)}</ol>
         </section>
 
         <section className="market-creators" aria-labelledby="market-creators">
-          <p className="asiancy-section-label">Creators to consider</p>
-          <h2 id="market-creators">People who fit the brief.</h2>
+          <p className="asiancy-section-label">{market.creatorsLabel || "Creators to consider"}</p>
+          <h2 id="market-creators">{market.creatorsTitle || "People who fit the brief."}</h2>
           <p>{market.experience}</p>
           <div>
             {creators.map(([c, why]) => (
@@ -2815,20 +2817,21 @@ function MarketPage({ market, onNav }) {
           </div>
         </section>
 
-        {LISTED.some((w) => w.markets.includes(market.key)) && (
+        {work.length > 0 && (
           <section className="work-block" aria-labelledby="market-work">
-            <p className="asiancy-section-label">Selected work</p>
-            <h2 id="market-work">See it in action.</h2>
-            <WorkCards items={LISTED.filter((w) => w.markets.includes(market.key))} onNav={onNav} />
+            <p className="asiancy-section-label">{market.workLabel || "Selected work"}</p>
+            <h2 id="market-work">{market.workTitle || "See it in action."}</h2>
+            {market.workNote && <p className="market-work-note">{market.workNote}</p>}
+            <WorkCards items={work} onNav={onNav} creator={(w) => market.workBy?.[w.key]} />
           </section>
         )}
 
         <section className="asiancy-deliverables asiancy-launch" aria-labelledby="market-steps">
           <div>
             <p className="asiancy-section-label">How it works</p>
-            <h2 id="market-steps">From first brief to results.</h2>
+            <h2 id="market-steps">{market.stepsTitle || "From first brief to results."}</h2>
           </div>
-          <ol>{MARKET_STEPS.map(([title, body]) => <li key={title}><strong>{title}</strong><span>{body}</span></li>)}</ol>
+          <ol>{(market.steps || MARKET_STEPS).map(([title, body]) => <li key={title}><strong>{title}</strong><span>{body}</span></li>)}</ol>
         </section>
 
         <section className="asiancy-faq" aria-labelledby="market-faq">
@@ -2837,10 +2840,10 @@ function MarketPage({ market, onNav }) {
           {market.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
 
-        <MarketLinks onNav={onNav} current={market.key} title="Other markets" />
+        <MarketLinks onNav={onNav} current={market.key} title={market === UGC ? "Launching in the UK?" : "Other markets"} />
 
         <div className="asiancy-cta">
-          <div><span>Ready when you are</span><p>Plan your<br />UK launch.</p></div>
+          <div><span>Ready when you are</span><p>{closing[0]}<br />{closing[1]}</p></div>
           <SiteLink to="contact" onNav={onNav} className="market-button">Start a campaign <ArrowRight size={18} aria-hidden="true" /></SiteLink>
         </div>
       </div>
@@ -5152,6 +5155,7 @@ function Footer({ onNav, onCookies }) {
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm justify-center md:justify-end">
           {LOCALE === "en" && <SiteLink to="work" onNav={onNav} className="underline">Campaigns</SiteLink>}
           {LOCALE === "en" && <SiteLink to="articles" onNav={onNav} className="underline">Articles</SiteLink>}
+          {LOCALE === "en" && <SiteLink to={UGC.key} onNav={onNav} className="underline">UGC creators</SiteLink>}
           <SiteLink to="contact" onNav={onNav} className="underline">Contact</SiteLink>
           <SiteLink to="privacy" onNav={onNav} className="underline">Privacy</SiteLink>
           <SiteLink to="terms" onNav={onNav} className="underline">Terms</SiteLink>

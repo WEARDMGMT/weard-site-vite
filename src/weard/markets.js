@@ -147,4 +147,50 @@ export const MARKET_STEPS = [
   ["You see what worked", "Views, clicks, codes and sales where they can be tracked, and what to do next."],
 ];
 
-export const marketFromPath = (path) => MARKETS.find((m) => m.path === (path.replace(/\/+$/, "") || "/")) || null;
+// A service page, not a home market. It uses the same layout, with its own labels.
+export const UGC = {
+  key: "asian-ugc-creators", path: "/asian-ugc-creators", name: "Asian UGC creators",
+  metaTitle: "Asian UGC Creators in the UK and Abroad | WEARD",
+  metaDescription: "Book Asian UGC creators in the UK and abroad. WEARD finds the creator, manages the brief and gets you videos for your ads, website and social pages.",
+  title: ["Asian UGC creators", "in the UK and abroad."],
+  answer: "WEARD Management is a London agency that finds and manages Asian creators who make UGC for brands. UGC means user-generated content: a creator films the video, and your brand uses it in its own ads, website or social pages. Our UK creators include JNO, Jenna and Alissa. Need something filmed abroad? We look for the right creator there too.",
+  label: "UGC by WEARD", cta: "Tell us what you need", pointsLabel: "What we can make",
+  pointsTitle: ["Videos that feel", "like a friend made them."],
+  points: [
+    ["Videos for your ads", "Short, upright videos made for paid social. Ask for a few different openings, then see which one stops people scrolling."],
+    ["Content for your own pages", "Demos, recipes, first tries and quick how-tos for your TikTok, Instagram or website. The creator doesn’t need to post a thing."],
+    ["Filmed in the UK", "Real kitchens, high streets and rainy commutes, so shoppers here can picture your product in their own week."],
+    ["Filmed abroad", "Tell us the city and we’ll look for a creator who lives there and knows it well. No green screen required."],
+  ],
+  creatorsLabel: "UK creators", creatorsTitle: "Meet the people behind the camera.",
+  experience: "Each has their own style, so start with the one whose everyday life suits your product.",
+  creators: [
+    ["jno-pwnr", "Money and value, for apps, shops and food deals"],
+    ["imhungryinlondon", "Jenna films London food, days out and travel"],
+    ["alissa-eady", "Cooking, beauty and fashion, with a modelling background"],
+  ],
+  workLabel: "See how they film", workTitle: "A few of their videos.",
+  workNote: "These campaigns ran on the creators’ own pages. They’ll give you a feel for each person’s style.",
+  work: ["work-aliexpress", "work-heytea", "work-yepoda"],
+  workBy: { "work-yepoda": "alissa-eady" }, // shows Alissa’s own clip, as Sumin’s is the main one
+  stepsTitle: "From brief to finished video.",
+  steps: [
+    ["Tell us what you need", "Your product, how many videos, where you’ll use them and your budget."],
+    ["We suggest creators", "Who fits, what they could film and what it would cost."],
+    ["We manage the making", "The brief, ideas, changes and approvals."],
+    ["You get the videos", "Ready to use, with where and how long you can use them agreed in writing."],
+  ],
+  faq: [
+    ["What is a UGC creator?", "Someone who films content for a brand to use itself. With an influencer campaign, you’re also paying to reach the creator’s followers. With UGC, you’re paying for the video and the right to use it."],
+    ["Where can I find Asian UGC creators in the UK?", "WEARD Management represents Asian creators in the UK, including JNO, Jenna (I’m Hungry In London) and Alissa Eady. We also look beyond our own roster when a brief needs someone else."],
+    ["Can you find Asian UGC creators outside the UK?", "Yes. Tell us the country or city, the language and what you’d like filmed, and we’ll look for creators based there."],
+    ["How much does UGC cost?", "It depends on the creator, how many videos you need, and where and how long you’ll use them. Running a video as an ad usually costs more than sharing it on your own page. Send us a budget range and we’ll tell you what’s realistic."],
+    ["Can the creator post the video too?", "Yes, if it suits them and their followers. We’d agree that separately, and a paid post must be clearly labelled as an ad in the UK."],
+  ],
+  closing: ["Got a product?", "Let’s film it."],
+};
+
+// Every page that uses the market layout.
+export const LANDING = [...MARKETS, UGC];
+
+export const marketFromPath = (path) => LANDING.find((m) => m.path === (path.replace(/\/+$/, "") || "/")) || null;
