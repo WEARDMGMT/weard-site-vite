@@ -2426,6 +2426,28 @@ function PostSlider({ work, stage, items }) {
   );
 }
 
+// Starts by itself, muted (browsers block autoplay with sound), and rests while off screen.
+function WorkHeroVideo({ work, label }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) return undefined;
+    v.muted = true;
+    let auto = true; // false once the visitor pauses it themselves, or it ends
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        if (auto) v.play().catch(() => {});
+      } else {
+        auto = !v.paused;
+        v.pause();
+      }
+    }, { threshold: 0.35 });
+    io.observe(v);
+    return () => { io.disconnect(); v.pause(); };
+  }, []);
+  return <video ref={ref} src={work.video} poster={work.image} controls playsInline preload="none" onPlay={playOne} aria-label={label} />;
+}
+
 function WorkPage({ work, onNav }) {
   const names = work.creators.map((slug) => creatorFor(slug).name).join(" and ");
   const i = WORK.indexOf(work);
@@ -2448,7 +2470,7 @@ function WorkPage({ work, onNav }) {
           </div>
           <div className="work-hero__media">
             {work.video
-              ? <video src={work.video} poster={work.image} controls playsInline preload="none" onPlay={playOne} aria-label={`${work.brand} video by ${names}`} />
+              ? <WorkHeroVideo key={work.key} work={work} label={`${work.brand} video by ${names}`} />
               : <img src={work.image} alt={`${names} for ${work.brand}`} />}
           </div>
         </header>
