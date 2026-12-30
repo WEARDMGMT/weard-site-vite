@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
 import { MARKETS, MARKET_STEPS, marketFromPath } from "./markets.js";
-import { LISTED, STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
+import { homePicks, LISTED, STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
 import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n.js";
 import { HTML_LANG, LOCALE, localPath, tr } from "../i18n/index.js";
 import { SITE_META } from "../i18n/meta.js";
@@ -2306,6 +2306,14 @@ function CreatorLink({ slug }) {
   );
 }
 
+// The pair shown last, kept only while the site is open: nothing is stored on the visitor's device.
+let lastHomeWork = [];
+function HomeWork({ onNav }) {
+  const [items] = useState(() => homePicks(lastHomeWork));
+  useEffect(() => { lastHomeWork = items.slice(1).map((w) => w.key); }, [items]);
+  return <WorkCards items={items} onNav={onNav} />;
+}
+
 function WorkCards({ items, onNav }) {
   return (
     <div className="work-cards" data-count={items.length}>
@@ -2903,8 +2911,8 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
           <div className="work-home__inner">
             <p className="asiancy-section-label">Selected work</p>
             <h2 id="home-work">Campaigns we’re proud of.</h2>
-            <WorkCards items={LISTED.slice(0, 6)} onNav={onNav} />
-            {LISTED.length > 6 && (
+            <HomeWork onNav={onNav} />
+            {LISTED.length > 3 && (
               <SiteLink to="work" onNav={onNav} className="market-button">See more campaigns <ArrowRight size={16} aria-hidden="true" /></SiteLink>
             )}
           </div>

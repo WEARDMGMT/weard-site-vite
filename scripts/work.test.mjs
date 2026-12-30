@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { WORK, dealsFor, workFromPath } from "../src/weard/work.js";
+import { WORK, dealsFor, homePicks, workFromPath } from "../src/weard/work.js";
 
 test("case studies are complete, unique and point at real creators and files", () => {
   const slugs = new Set(JSON.parse(readFileSync("src/weard/creator-share.json", "utf8")).map((c) => c.slug));
@@ -18,4 +18,19 @@ test("case studies are complete, unique and point at real creators and files", (
     for (const p of items) assert.ok(w.creators.includes(p.by) && p.links.length, p.label);
     for (const file of [w.logo, w.image, w.video, w.loop, ...(w.brands || []).map((b) => b[1]), ...items.flatMap((p) => [p.video, p.image])]) assert.ok(!file || existsSync(`public${file}`), file);
   }
+});
+
+test("homepage always leads with Monzo and rotates two others", () => {
+  const shown = new Set();
+  let seen = [];
+  for (let i = 0; i < 400; i++) {
+    const picks = homePicks(seen);
+    assert.equal(picks.length, 3);
+    assert.equal(picks[0].key, "work-monzo");
+    assert.ok(picks.every((w) => !w.unlisted) && picks.slice(1).every((w) => !seen.includes(w.key)));
+    assert.ok(!picks[1].creators.some((c) => picks[2].creators.includes(c)), "same creator twice");
+    seen = picks.slice(1).map((w) => w.key);
+    seen.forEach((k) => shown.add(k));
+  }
+  assert.equal(shown.size, WORK.filter((w) => !w.unlisted).length - 1);
 });

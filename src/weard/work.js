@@ -545,3 +545,14 @@ export const dealsFor = (slug) => WORK.filter((w) => w.creators.includes(slug)).
   const own = w.posts.flatMap((p) => p.items).filter((p) => p.by === slug).flatMap((p) => p.links).reduce((t, l) => t + count(l.views), 0);
   return [{ brand: w.brand, logo: w.logo, logoDark: w.logoDark, result: own >= 5e4 ? `${short(own >= 1e6 ? Math.floor(own / 1e5) * 1e5 : own)} views` : w.category, to: w.key, views: own }];
 }).sort((a, b) => b.views - a.views);
+
+// Homepage: Monzo always leads. The other two change on each visit, from different creators,
+// and leave out whatever the visitor saw last time (`seen` = keys).
+export const homePicks = (seen = [], random = Math.random) => {
+  const lead = LISTED.find((w) => w.key === "work-monzo") || LISTED[0];
+  const rest = LISTED.filter((w) => w !== lead && !seen.includes(w.key))
+    .map((w) => [random(), w]).sort((a, b) => a[0] - b[0]).map(([, w]) => w);
+  const second = rest[0];
+  const third = rest.find((w) => w !== second && !w.creators.some((c) => second.creators.includes(c))) || rest[1];
+  return [lead, second, third].filter(Boolean);
+};
