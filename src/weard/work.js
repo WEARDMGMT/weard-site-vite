@@ -400,17 +400,20 @@ export const ALL_WORK = [
     logo: "/media/logos/darry-ring.svg", ...media("darry-ring"),
     creators: [SUMIN, ROB], markets: ["chinese-brands"],
     title: "Four years later, he proposed again",
-    fact: ["3,312", "likes on Sumin’s Reel"],
+    fact: ["386K", "views across two Reels"],
     metaTitle: "Darry Ring Jewellery Creator Partnership | WEARD",
     metaDescription: "How Sumin and Rob, of Very British Korean and Very British Problems, told their own re-proposal story for Darry Ring, with WEARD Management.",
     intro: "Rob and Sumin were already married. Darry Ring gave him a reason to ask again.",
     headline: "“When my husband proposes again”",
     did: [
       "Sumin and Rob were already married. So the second proposal happened at home, four years on, with plenty of teasing.",
-      "The ring arrives as part of the moment, so the post feels like theirs first. It reached 149K views and 3,312 likes.",
+      "Rob let his followers in on the plan first, hiding in the car so Sumin wouldn’t hear. His Reel reached 237K views, and Sumin’s added 149K.",
     ],
-    results: [["149K", "views on Sumin’s Reel"], ["3,312", "likes"], ["90", "comments"]],
-    posts: [{ stage: "See the post", items: [post("When my husband proposes again", SUMIN, "2 Apr 2026", "", ig("149K", "DWnopIIDFPn"))] }],
+    results: [["386K", "views across two Reels"], ["2", "creators"], ["237K", "views on Rob’s Reel"]],
+    posts: [{ stage: "Watch both", items: [
+      post("Re-proposing to my wife", ROB, "28 Mar 2026", "DWbH8n_jeYT", ig("237K", "DWbH8n_jeYT")),
+      { ...post("When my husband proposes again", SUMIN, "2 Apr 2026", "", ig("149K", "DWnopIIDFPn")), image: "/media/work/darry-ring.jpg", video: "/media/work/darry-ring.mp4" },
+    ] }],
   },
   {
     key: "work-heypolo", path: "/work/heypolo", category: "Money & apps", brand: "HeyPolo",
@@ -473,6 +476,26 @@ export const ALL_WORK = [
     posts: [{ stage: "Watch both", items: [
       post("Our favourites from the list", OTF, "22 Nov 2025", "DRWsO3vjWvz", ig("11.5K", "DRWsO3vjWvz")),
       post("We made giant Superblocks", OTF, "7 Dec 2025", "DR9Tto6jbGg", ig("7.8K", "DR9Tto6jbGg")),
+    ] }],
+  },
+  {
+    key: "work-oral-b", path: "/work/oral-b", unlisted: true, category: "Home & family", brand: "Oral-B",
+    logo: "/media/logos/oral-b.svg", image: "/media/work/oral-b.jpg", video: "/media/work/posts/DgKxwaqNs8R.mp4", loop: "/media/work/oral-b-loop.mp4",
+    creators: [OTF], markets: [],
+    title: "Brush your teeth to unlock your Christmas pyjamas",
+    fact: ["2", "Christmas Reels"],
+    metaTitle: "Oral-B Kids Family Influencer Campaign | WEARD",
+    metaDescription: "How The Olive Tree Family turned toothbrushing into a Christmas mission with the Oral-B Kids iO Spider-Man toothbrush, with WEARD Management.",
+    intro: "Every parent knows the nightly battle over brushing teeth. The Olive Tree Family turned it into a Christmas mission.",
+    headline: "Two minutes, then a surprise",
+    did: [
+      "The first Reel introduced the Oral-B Kids iO Spider-Man toothbrush, with a superhero ready for bedtime.",
+      "The second set a challenge: brush for the full two minutes to unlock a pair of Christmas pyjamas.",
+    ],
+    results: [["2", "Reels"], ["17.3K", "views on Instagram"]],
+    posts: [{ stage: "Watch both", items: [
+      post("A little help from Spider-Man", OTF, "25 Nov 2026", "DgKxwaqNs8R", ig("13K", "DgKxwaqNs8R")),
+      post("Unlock your Christmas pyjamas", OTF, "7 Dec 2026", "DgprHiKubX8", ig("4.3K", "DgprHiKubX8")),
     ] }],
   },
   {
