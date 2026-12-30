@@ -5,11 +5,12 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
 import { MARKETS, MARKET_STEPS, marketFromPath } from "./markets.js";
+import { STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
 import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n.js";
 import { HTML_LANG, LOCALE, localPath, tr } from "../i18n/index.js";
 import { SITE_META } from "../i18n/meta.js";
 import { SITE_LOCALES, localeFromPath, stripLocale, withLocale } from "../i18n/routes.js";
-import { Instagram, Mail, ArrowRight, ArrowUp, Menu, X, Youtube, UploadCloud, ShieldCheck } from "lucide-react";
+import { Instagram, Mail, ArrowRight, ArrowUpRight, ArrowUp, Menu, X, Youtube, UploadCloud, ShieldCheck, Play, Volume2 } from "lucide-react";
 // Simple TikTok icon (outline) to match lucide style
 const TikTokIcon = ({ size = 16, className = "" }) => (
   <svg
@@ -870,8 +871,12 @@ const PAGE_PATHS = {
   privacy: "/privacy",
   terms: "/terms",
   asiancy: "/asiancy",
-  ...Object.fromEntries(MARKETS.map((m) => [m.key, m.path])),
+  ...Object.fromEntries([...MARKETS, ...WORK, ...STORIES].map((m) => [m.key, m.path])),
+  ...(WORK.length > 0 && { work: "/work" }),
 };
+
+// Market pages and case studies are written in English only.
+const englishOnly = (path) => marketFromPath(path) || workFromPath(path);
 
 // Address printed in the business-card QR code. It shows the home page but keeps its own
 // address, so card scans can be counted separately in site analytics.
@@ -997,7 +1002,7 @@ const initialRoute = (creators) => {
   if (CARD_PATHS.has(normalized)) return { page: "home", creator: null };
   if (RETIRED_SEO_PATHS.has(normalized)) return { page: "asiancy", creator: null };
   if (asiancyLangFromPath(window.location.pathname)) return { page: "asiancy", creator: null };
-  const match = LOCALE !== "en" && marketFromPath(normalized) ? null : Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
+  const match = LOCALE !== "en" && englishOnly(normalized) ? null : Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
   return { page: match?.[0] || "not-found", creator: null };
 };
 
@@ -1127,7 +1132,7 @@ export default function App() {
       setActivePage("asiancy");
       return;
     }
-    const match = LOCALE !== "en" && marketFromPath(normalized) ? null : Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
+    const match = LOCALE !== "en" && englishOnly(normalized) ? null : Object.entries(PAGE_PATHS).find(([, p]) => p === normalized);
     setSelectedCreator(null);
     setActivePage(match?.[0] || "not-found");
   };
@@ -1224,6 +1229,8 @@ useEffect(() => {
           "Asiancy is WEARD’s UK–Asia market capability, connecting APAC brands, British audiences, and Asian diaspora communities through culture-first influencer marketing.",
       },
       ...Object.fromEntries(MARKETS.map((m) => [m.key, { title: m.metaTitle, description: m.metaDescription }])),
+      work: { title: "Influencer Marketing Case Studies | WEARD Management", description: "Explore influencer marketing campaigns and creator partnerships with Klook, Kitchen Joy, Highland Titles and Simify across the UK and Asia." },
+      ...Object.fromEntries([...WORK, ...STORIES].map((w) => [w.key, { title: w.metaTitle, description: w.metaDescription }])),
       "not-found": {
         title: "Page Not Found | WEARD Management",
         description: "The requested page could not be found. Return to the WEARD Management homepage.",
@@ -1347,6 +1354,21 @@ useEffect(() => {
               <MarketPage market={m} onNav={navigate} />
             </motion.section>
           ))}
+          {activePage === "work" && (
+            <motion.section key="work" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <WorkIndex onNav={navigate} />
+            </motion.section>
+          )}
+          {STORIES.filter((s) => s === storyFor({ key: activePage, story: WORK.find((w) => w.key === activePage)?.story })).map((s) => (
+            <motion.section key={s.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <StoryPage story={s} at={activePage} onNav={navigate} />
+            </motion.section>
+          ))}
+          {WORK.filter((w) => w.key === activePage && !storyFor(w)).map((w) => (
+            <motion.section key={w.key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <WorkPage work={w} onNav={navigate} />
+            </motion.section>
+          ))}
           {activePage === "privacy" && (
             <motion.section
             key="privacy" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}  exit={{ opacity: 0, y: -8 }}
@@ -1433,9 +1455,9 @@ useEffect(() => {
 // English / Simplified / Traditional links to the same page in the other language.
 function LanguageSwitch({ dark = false }) {
   const path = stripLocale(window.location.pathname);
-  // The market pages are English only, so their switch goes to the Chinese Asiancy page.
+  // The market pages are English only, so their switch goes to the translated Asiancy page.
   const base = CARD_PATHS.has(path) ? "/" : path;
-  const hrefFor = (l) => withLocale(marketFromPath(base) && l.code !== "en" ? "/asiancy" : base, l.code);
+  const hrefFor = (l) => withLocale(l.code === "en" ? base : marketFromPath(base) ? "/asiancy" : workFromPath(base) ? "/" : base, l.code);
   return (
     <div className="flex items-center gap-1" role="group" aria-label="Language">
       {SITE_LOCALES.map((l) => (
@@ -1524,7 +1546,7 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
       <div className={cn("max-w-7xl mx-auto px-4 flex items-center justify-between transition-all duration-300", isScrolled ? "py-2.5" : "py-3.5")}>
         <div className="flex items-center gap-3">
           <span className={cn("font-black tracking-widest text-xl sm:text-2xl", TEXT_GRAD)}>WEARD</span>
-          <span className="text-xs sm:text-sm uppercase tracking-[0.25em] text-neutral-600">Management</span>
+          <span className="header-tag text-xs sm:text-sm uppercase tracking-[0.25em] text-neutral-600">Management</span>
         </div>
         <nav className="hidden lg:flex items-center gap-1 xl:gap-6 whitespace-nowrap" aria-label="Primary">
           {nav.map((n) => (
@@ -1713,6 +1735,9 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
     interests = [],
     collaboration_groups = [],
   } = creator;
+  // Case studies are in English only, so other languages keep the plain list.
+  const deals = LOCALE === "en" ? dealsFor(creatorSlug(creator)) : [];
+  const otherCampaigns = recent_campaigns.filter((c) => !deals.some((d) => d.brand.toLowerCase() === c.brand.toLowerCase()));
 
   const [mediaRef, mediaInView] = useInView({ rootMargin: "200px" });
   const mediaVideoRef = useRef(null);
@@ -2070,9 +2095,21 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
             )}
 
             <div className="px-1">
-              <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
+              {deals.length > 0 && (
+                <div className="profile-deals">
+                  <h2 className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">Brand deals</h2>
+                  <ul>{deals.map((d) => (
+                    <li key={d.brand}><SiteLink to={d.to} onNav={(k) => window.weardNav?.(k)}>
+                      <WorkLogo work={d} />
+                      <span><strong>{d.brand}</strong><span>{d.result}</span></span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </SiteLink></li>
+                  ))}</ul>
+                </div>
+              )}
+              {(collaboration_groups.length > 0 || otherCampaigns.length > 0) && <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
                 {name === "I'm Hungry In London" ? "Ideal Brand Partnerships" : "Featured Partnerships"}
-              </div>
+              </div>}
               {collaboration_groups.length > 0 && (
                 <div className="mt-4 space-y-5">
                   {collaboration_groups.map((group) => (
@@ -2090,7 +2127,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                 </div>
               )}
               <div className={`${collaboration_groups.length > 0 ? "mt-5" : "mt-4"} grid gap-3`}>
-                {recent_campaigns.map((campaign) => (
+                {otherCampaigns.map((campaign) => (
                   <div key={`${campaign.brand}-${campaign.year}`} className="group rounded-2xl border border-black/5 bg-white/60 px-4 py-4 shadow-[0_8px_28px_-20px_rgba(0,0,0,0.6)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-24px_rgba(0,0,0,0.65)] dark:border-white/10 dark:bg-white/[0.03]">
                     <p className="mt-2 text-base font-semibold">{campaign.brand}</p>
                     <p className="text-xs text-neutral-500">{campaign.category || "Brand partnership"}</p>
@@ -2112,6 +2149,12 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
           </div>
         </div>
       </div>
+      {LOCALE === "en" && WORK.some((w) => w.creators.includes(creatorSlug(creator))) && (
+        <section className="work-block work-block--profile" aria-labelledby="profile-work">
+          <h2 id="profile-work">Selected work</h2>
+          <WorkCards items={WORK.filter((w) => w.creators.includes(creatorSlug(creator))).slice(0, 3)} onNav={(k) => window.weardNav?.(k)} />
+        </section>
+      )}
       {onJoin && (
         <div className="profile-join">
           <p><strong>Are you a creator?</strong> Tell us about you and what you want to build next.</p>
@@ -2176,6 +2219,315 @@ function MarketLinks({ onNav, current, title }) {
   );
 }
 
+// ======= SELECTED WORK (CASE STUDIES) =======
+// Wording lives in work.js.
+function WorkClip({ work }) {
+  const ref = useRef(null);
+  // Plays only while on screen, and never for people who ask for less motion.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.4 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return work.loop
+    ? <video ref={ref} src={work.loop} poster={work.cardImage || work.image} muted loop playsInline preload="none" aria-hidden="true" />
+    : <img src={work.cardImage || work.image} alt="" loading="lazy" decoding="async" />;
+}
+
+function WorkLogo({ work }) {
+  return <span className={`work-card__logo${work.logoDark ? " work-card__logo--dark" : ""}`}>{work.logo ? <img src={work.logo} alt={work.brand} /> : <b>{work.brand}</b>}</span>;
+}
+
+// Starting one video stops any other that is playing with sound.
+const playOne = (e) => document.querySelectorAll(".work-page .work-hero video, .work-posts video").forEach((v) => v !== e.currentTarget && v.pause());
+
+function WorkIndex({ onNav }) {
+  const [category, setCategory] = useState("");
+  const items = category ? WORK.filter((w) => w.category === category) : WORK;
+  return (
+    <section className="dark asiancy-page culture-page market-page work-page">
+      <div className="asiancy-noise" aria-hidden="true" />
+      <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
+      <div className="asiancy-shell">
+        <header className="market-hero">
+          <h1>Our work.</h1>
+          <p>Campaigns by WEARD creators, with the videos and links to the live posts.</p>
+        </header>
+        {WORK.length > 6 && <div className="work-filter" role="group" aria-label="Filter by category">
+          {["", ...WORK_CATEGORIES.filter((c) => WORK.some((w) => w.category === c))].map((c) => (
+            <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>{c || "All"}</button>
+          ))}
+        </div>}
+        {STORIES.filter((s) => s.category === category).map((s) => (
+          <SiteLink key={s.key} to={s.key} onNav={onNav} className="market-button">See the full eSIM story <ArrowRight size={16} aria-hidden="true" /></SiteLink>
+        ))}
+        <div className="work-index"><WorkCards items={items} onNav={onNav} /></div>
+      </div>
+    </section>
+  );
+}
+
+const creatorFor = (slug) => STARTER_CREATORS.find((c) => creatorSlug(c) === slug);
+
+function CreatorLink({ slug }) {
+  const creator = creatorFor(slug);
+  return (
+    <a href={localPath(`/creators/${slug}`)} onClick={(e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      window.weardOpenProfile(creator);
+    }}>{creator.name}</a>
+  );
+}
+
+function WorkCards({ items, onNav }) {
+  return (
+    <div className="work-cards" data-count={items.length}>
+      {items.map((w) => (
+        <SiteLink key={w.key} to={w.key} onNav={onNav} className="work-card">
+          <span className="work-card__media"><WorkClip work={w} /></span>
+          <span className="work-card__text">
+            <WorkLogo work={w} />
+            <strong>{w.title}</strong>
+            <span className="work-card__fact"><b>{w.fact[0]}</b> {w.fact[1]}</span>
+            <span className="work-card__more">See the story <ArrowRight size={16} aria-hidden="true" /></span>
+          </span>
+        </SiteLink>
+      ))}
+    </div>
+  );
+}
+
+// Hovering a card plays it silently and moves on from the last one. After a click the sound stays on from card to card.
+function PostSlider({ work, stage, items }) {
+  const track = useRef(null);
+  const timer = useRef(0);
+  const [on, setOn] = useState(null); // { i, sound }
+  const [ends, setEnds] = useState([true, true]); // [at start, at end]
+
+  const measure = () => {
+    const t = track.current;
+    if (t) setEnds([t.scrollLeft < 8, t.scrollLeft + t.clientWidth > t.scrollWidth - 8]);
+  };
+  useEffect(() => {
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(track.current);
+    return () => { watch.disconnect(); clearTimeout(timer.current); };
+  }, []);
+
+  const videoAt = (i) => track.current?.children[i]?.querySelector("video");
+  const play = (i, sound) => {
+    const v = videoAt(i);
+    if (!v) return;
+    v.muted = !sound;
+    setOn({ i, sound });
+    v.play().catch(() => {});
+  };
+  const enter = (e, i) => {
+    clearTimeout(timer.current);
+    if (e.pointerType !== "mouse" || on?.i === i || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    timer.current = setTimeout(() => {
+      const playing = (selector) => [...document.querySelectorAll(selector)].some((v) => !v.paused && !v.muted);
+      if (playing(".work-hero video")) return;
+      play(i, playing(".work-posts video"));
+    }, 160);
+  };
+  const leave = () => {
+    clearTimeout(timer.current);
+    if (!on || on.sound) return;
+    videoAt(on.i)?.pause();
+    setOn(null);
+  };
+  const slide = (dir) => {
+    const t = track.current;
+    const cards = [...t.children];
+    const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : t.clientWidth;
+    const next = (dir > 0 ? Math.floor(t.scrollLeft / step + 0.3) : Math.ceil(t.scrollLeft / step - 0.3)) + dir;
+    const card = cards[Math.max(0, Math.min(cards.length - 1, next))];
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const centred = getComputedStyle(card).scrollSnapAlign === "center";
+    const left = card.offsetLeft - cards[0].offsetLeft - (centred ? (t.clientWidth - card.offsetWidth) / 2 - parseFloat(getComputedStyle(t).paddingLeft) : 0);
+    t.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+  };
+
+  return (
+    <section className="work-posts" aria-label={stage}>
+      <div className="work-posts__head">
+        <h2>{stage}</h2>
+        {!(ends[0] && ends[1]) && (
+          <div>
+            <button type="button" aria-label="Previous videos" disabled={ends[0]} onClick={() => slide(-1)}><ArrowRight size={20} className="rotate-180" aria-hidden="true" /></button>
+            <button type="button" aria-label="More videos" disabled={ends[1]} onClick={() => slide(1)}><ArrowRight size={20} aria-hidden="true" /></button>
+          </div>
+        )}
+      </div>
+      <ul ref={track} onScroll={measure} onPointerLeave={leave} data-on={on ? "" : undefined}>
+        {items.map((p, i) => {
+          const live = on?.i === i;
+          const name = `${p.label}, ${work.brand} video by ${creatorFor(p.by).name}`;
+          return (
+            <li key={p.label} className={live ? "is-on" : undefined} onPointerEnter={(e) => enter(e, i)}>
+              {p.video && (
+                <div className="work-posts__media">
+                  <video
+                    src={p.video} poster={p.image} playsInline preload="none" tabIndex={-1}
+                    controls={live && on.sound} aria-label={name}
+                    onPlay={playOne} onEnded={() => setOn(null)}
+                  />
+                  {!(live && on.sound) && (
+                    <button type="button" aria-label={`Play ${name}`} onClick={() => { clearTimeout(timer.current); const v = videoAt(i); v.currentTime = 0; play(i, true); v.focus({ preventScroll: true }); }}>
+                      <span>{live ? <><Volume2 size={16} aria-hidden="true" /> Click for sound</> : <Play size={20} fill="currentColor" aria-hidden="true" />}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+              <div className="work-posts__text">
+                <strong>{p.label}</strong>
+                {work.creators.length > 1 && <span>{creatorFor(p.by).name}</span>}
+                <span className="work-posts__views"><b>{p.views}</b> {p.links.length > 1 ? "total views" : "views"}</span>
+                {p.links.map((l) => (
+                  <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.label} on ${l.platform}, ${l.views} views`}>
+                    <span>{l.platform}</span>{p.links.length > 1 && <b>{l.views}</b>}<ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function WorkPage({ work, onNav }) {
+  const names = work.creators.map((slug) => creatorFor(slug).name).join(" and ");
+  const i = WORK.indexOf(work);
+  const others = [...WORK.slice(i + 1), ...WORK.slice(0, i)].slice(0, 3);
+  return (
+    <section className="dark asiancy-page culture-page market-page work-page">
+      <div className="asiancy-noise" aria-hidden="true" />
+      <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
+      <div className="asiancy-shell">
+        <header className="work-hero">
+          <div>
+            <WorkLogo work={work} />
+            <h1>{work.title}.</h1>
+            <p>{work.intro}</p>
+            <dl>
+              <div><dt>{work.creators.length > 1 ? "Creators" : "Creator"}</dt><dd className="work-hero__names">
+                {work.creators.map((slug) => <CreatorLink key={slug} slug={slug} />)}
+              </dd></div>
+            </dl>
+          </div>
+          <div className="work-hero__media">
+            {work.video
+              ? <video src={work.video} poster={work.image} controls playsInline preload="none" onPlay={playOne} aria-label={`${work.brand} video by ${names}`} />
+              : <img src={work.image} alt={`${names} for ${work.brand}`} />}
+          </div>
+        </header>
+
+        <section className="work-results" aria-label="Results">
+          <dl>{work.results.map(([n, label]) => <div key={label}><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
+          <p>{work.note}</p>
+        </section>
+
+        <section className="work-story">
+          <h2>{work.headline}{/[.!?”]$/.test(work.headline) ? "" : "."}</h2>
+          <div>{work.did.map((p) => <p key={p}>{p}</p>)}</div>
+        </section>
+
+        {work.brands && (
+          <section className="work-tally" aria-labelledby="work-tally">
+            <h2 id="work-tally">Brand by brand</h2>
+            <ul>{work.brands.map(([brand, logo, views, text]) => (
+              <li key={brand}><WorkLogo work={{ brand, logo }} /><p><b>{views}</b> views</p><p>{text}</p></li>
+            ))}</ul>
+          </section>
+        )}
+
+        {work.posts.map(({ stage, items }) => <PostSlider key={work.key + stage} work={work} stage={stage} items={items} />)}
+
+        {others.length > 0 && (
+          <section className="work-block" aria-labelledby="more-work">
+            <h2 id="more-work">More work</h2>
+            <WorkCards items={others} onNav={onNav} />
+          </section>
+        )}
+
+        <div className="asiancy-cta">
+          <div><span>Ready when you are</span><p>Make the<br />next one.</p></div>
+          <SiteLink to="contact" onNav={onNav} className="market-button">Start a campaign <ArrowRight size={18} aria-hidden="true" /></SiteLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Several smaller campaigns told as one. `at` is the brand whose card was clicked.
+function StoryPage({ story, at, onNav }) {
+  const { parts } = story;
+  const others = WORK.filter((w) => !parts.includes(w)).slice(0, 3);
+  useEffect(() => {
+    // After the page has faded in and the site has finished its own scroll to the top.
+    if (!parts.some((w) => w.key === at)) return undefined;
+    const t = setTimeout(() => document.getElementById(at)?.scrollIntoView({ block: "start" }), 700);
+    return () => clearTimeout(t);
+  }, [at, parts]);
+  return (
+    <section className="dark asiancy-page culture-page market-page work-page">
+      <div className="asiancy-noise" aria-hidden="true" />
+      <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
+      <div className="asiancy-shell">
+        <header className="work-hero work-hero--story">
+          <div>
+            <h1>{story.title}.</h1>
+            <p>{story.intro}</p>
+            <dl><div><dt>{story.creators.length > 1 ? "Creators" : "Creator"}</dt><dd className="work-hero__names">
+              {story.creators.map((slug) => <CreatorLink key={slug} slug={slug} />)}
+            </dd></div></dl>
+          </div>
+        </header>
+        <nav className="work-brands" aria-label="Brands in this story">
+          {parts.map((w) => (
+            <a key={w.key} href={`#${w.key}`} onClick={(e) => { e.preventDefault(); document.getElementById(w.key).scrollIntoView({ behavior: "smooth", block: "start" }); }}><WorkLogo work={w} /></a>
+          ))}
+        </nav>
+        <section className="work-results" aria-label="Results">
+          <dl>{story.results.map(([n, label]) => <div key={label}><dt>{label}</dt><dd>{n}</dd></div>)}</dl>
+          <p>{story.note}</p>
+        </section>
+        {parts.map((w) => (
+          <article key={w.key} id={w.key} className="work-part" aria-labelledby={`${w.key}-title`}>
+            <div>
+              <WorkLogo work={w} />
+              <h2 id={`${w.key}-title`}>{w.title}</h2>
+              <p className="work-part__fact"><b>{w.fact[0]}</b> {w.fact[1]}</p>
+              <p>{w.intro}</p>
+              {w.did.map((p) => <p key={p}>{p}</p>)}
+            </div>
+            {w.posts.map(({ stage, items }) => (
+              <PostSlider key={stage} work={w} stage={stage} items={items.map((p) => (p.video ? p : { ...p, video: w.video, image: w.image }))} />
+            ))}
+          </article>
+        ))}
+        {others.length > 0 && (
+          <section className="work-block" aria-labelledby="more-work">
+            <h2 id="more-work">More work</h2>
+            <WorkCards items={others} onNav={onNav} />
+          </section>
+        )}
+        <div className="asiancy-cta">
+          <div><span>Ready when you are</span><p>Make the<br />next one.</p></div>
+          <SiteLink to="contact" onNav={onNav} className="market-button">Start a campaign <ArrowRight size={18} aria-hidden="true" /></SiteLink>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function MarketPage({ market, onNav }) {
   const creators = market.creators
     .map(([slug, why]) => [STARTER_CREATORS.find((c) => creatorSlug(c) === slug), why])
@@ -2222,6 +2574,14 @@ function MarketPage({ market, onNav }) {
             ))}
           </div>
         </section>
+
+        {WORK.some((w) => w.markets.includes(market.key)) && (
+          <section className="work-block" aria-labelledby="market-work">
+            <p className="asiancy-section-label">Selected work</p>
+            <h2 id="market-work">See it in action.</h2>
+            <WorkCards items={WORK.filter((w) => w.markets.includes(market.key))} onNav={onNav} />
+          </section>
+        )}
 
         <section className="asiancy-deliverables asiancy-launch" aria-labelledby="market-steps">
           <div>
@@ -2492,6 +2852,18 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
       </div>
 
       <BrandPartnerships onNav={onNav} />
+      {LOCALE === "en" && WORK.length > 0 && (
+        <section className="work-home" aria-labelledby="home-work">
+          <div className="work-home__inner">
+            <p className="asiancy-section-label">Selected work</p>
+            <h2 id="home-work">Campaigns we’re proud of.</h2>
+            <WorkCards items={WORK.slice(0, 6)} onNav={onNav} />
+            {WORK.length > 3 && (
+              <SiteLink to="work" onNav={onNav} className="market-button">See all our work <ArrowRight size={16} aria-hidden="true" /></SiteLink>
+            )}
+          </div>
+        </section>
+      )}
     </section>
   );
 }

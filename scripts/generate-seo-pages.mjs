@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { execSync } from "node:child_process";
 import { ASIANCY_COPY, ASIANCY_LANGS } from "../src/weard/asiancy-i18n.js";
 import { MARKETS, MARKET_STEPS } from "../src/weard/markets.js";
+import { WORK } from "../src/weard/work.js";
 import { SITE_META } from "../src/i18n/meta.js";
 import { getMessages } from "../src/i18n/messages.js";
 import { SITE_LOCALES, withLocale } from "../src/i18n/routes.js";
@@ -136,7 +137,7 @@ const siteHreflang = (path) => [...SITE_LOCALES, { code: "en", htmlLang: "x-defa
 
 // Home page: keep its own meta, add content and links.
 const homeHtml = template.replace('<div id="root"></div>', fallback(
-  `<h1>WEARD Management: creator talent management, UK and Asia</h1><p>WEARD is a highly curated, culturally fluent talent company representing distinctive creators and building brand partnerships across the UK and Asia.</p>${rosterLinks}`
+  `<h1>WEARD Management: creator talent management, UK and Asia</h1><p>WEARD is a highly curated, culturally fluent talent company representing distinctive creators and building brand partnerships across the UK and Asia.</p>${rosterLinks}<p><a href="/work">Our work: creator campaign case studies</a></p>`
 )).replace("</head>", `${siteHreflang("/")}\n  </head>`);
 await write("dist/index.html", homeHtml);
 // Business-card QR code address: the home page (its canonical tag still points to /), served directly
@@ -197,6 +198,29 @@ for (const m of MARKETS) {
   const ld = jsonLd({ "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: m.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })
     + jsonLd({ "@type": "Service", "@id": `${url}#service`, name: m.title.join(" ").replace(/\.$/, ""), serviceType: "Influencer marketing", description: m.metaDescription, url, provider: { "@id": `${origin}/#organization` }, areaServed: "United Kingdom" });
   await write(join("dist", `${m.path.slice(1)}.html`), html.replace("</head>", () => `${ld}\n  </head>`));
+}
+
+// Case studies (English only): the story, results and links to the live posts.
+const WORK_INDEX = { path: "/work", metaTitle: "Influencer Marketing Case Studies | WEARD Management", metaDescription: "Explore influencer marketing campaigns and creator partnerships with Klook, Kitchen Joy, Highland Titles and Simify across the UK and Asia." };
+const creatorLink = (slug) => `<a href="/creators/${slug}">${escapeHtml(share.find((c) => c.slug === slug).name)}</a>`;
+for (const w of [WORK_INDEX, ...WORK]) {
+  const url = `${origin}${w.path}`;
+  const inner = w === WORK_INDEX
+    ? `<h1>Our work</h1><p>${escapeHtml(w.metaDescription)}</p><ul>${WORK.map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a>. ${escapeHtml(o.fact.join(" "))}.</li>`).join("")}</ul>`
+    : `<p><a href="/work">Our work</a></p><h1>${escapeHtml(w.title)}</h1><p>${escapeHtml(w.intro)}</p><p>Brand: ${escapeHtml(w.brand)}. Creators: ${w.creators.map(creatorLink).join(", ")}.</p>`
+      + `<h2>Results</h2><ul>${w.results.map(([n, label]) => `<li>${escapeHtml(n)} ${escapeHtml(label)}</li>`).join("")}</ul><p>${escapeHtml(w.note)}</p>`
+      + `<h2>${escapeHtml(w.headline)}</h2>${w.did.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}`
+      + `<h2>Videos</h2><ul>${w.posts.flatMap((p) => p.items).map((p) => `<li>${escapeHtml(p.label)}: ${p.links.map((l) => `<a href="${l.url}" rel="noopener">${l.platform}</a>, ${l.views} views`).join("; ")}</li>`).join("")}</ul>`
+      + `<h2>More work</h2><ul>${WORK.filter((o) => o !== w).map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a></li>`).join("")}</ul>`;
+  let html = template
+    .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(w.metaTitle)}</title>`)
+    .replace(/(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${url}$2`)
+    .replace('<div id="root"></div>', () => fallback(inner));
+  const social = { description: w.metaDescription, "og:title": w.metaTitle, "og:description": w.metaDescription, "og:url": url, "twitter:title": w.metaTitle, "twitter:description": w.metaDescription };
+  for (const [name, value] of Object.entries(social)) html = html.replace(new RegExp(`(<meta\\s+(?:property|name)="${name}"\\s+content=")[^"]*("\\s*/?>)`, "s"), (_, a, b) => `${a}${escapeHtml(value)}${b}`);
+  const crumbs = [["Home", "/"], ["Our work", "/work"], ...(w === WORK_INDEX ? [] : [[w.title, w.path]])];
+  const ld = jsonLd({ "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${origin}${path}` })) });
+  await write(join("dist", `${w.path.slice(1)}.html`), html.replace("</head>", () => `${ld}\n  </head>`));
 }
 
 // Simplified and Traditional Chinese versions of every page except Asiancy (built below).
@@ -301,7 +325,7 @@ const sitemap = (await readFile("dist/sitemap.xml", "utf8")).replace(/[ \t]*<url
 const creatorUrls = share.map((c) => sitemapUrl(`/creators/${c.slug}`, "monthly", "0.6")).join("");
 const chineseUrls = SITE_LOCALES.filter((l) => l.code !== "en").flatMap((l) => ["/", "/about", "/roster", "/contact", "/privacy", "/terms", ...share.map((c) => `/creators/${c.slug}`)].map((path) => sitemapUrl(withLocale(path, l.code), "monthly", "0.6"))).join("");
 const languageUrls = ASIANCY_LANGS.filter((l) => l.code !== "en").map((l) => sitemapUrl(l.path, "monthly", "0.7")).join("");
-await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${MARKETS.map((m) => sitemapUrl(m.path, "monthly", "0.8")).join("")}${creatorUrls}${languageUrls}${chineseUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
+await writeFile("dist/sitemap.xml", sitemap.replace("</urlset>", `${[WORK_INDEX, ...WORK, ...MARKETS].map((m) => sitemapUrl(m.path, "monthly", "0.8")).join("")}${creatorUrls}${languageUrls}${chineseUrls}</urlset>`).replace(/(<loc>[^<]*<\/loc>)/g, `$1\n    <lastmod>${lastUpdated}</lastmod>`));
 
 // /llms.txt and /llms-full.txt: a plain-text summary of WEARD for AI tools. The creator list comes from
 // creator-share.json and the Asiancy text from asiancy-i18n.js, so both stay in step with the site.
@@ -326,6 +350,10 @@ await writeFile("dist/llms.txt", `# WEARD Management
 - [Creator roster](${origin}/roster): Every creator WEARD represents.
 - [Asiancy](${origin}/asiancy): UK–Asia influencer marketing and UK launch campaigns for Asian brands.
 - [Contact](${origin}/contact): Brand campaign enquiries and creator representation applications.
+
+## Case studies
+
+${WORK.map((w) => `- [${w.brand}: ${w.title}](${origin}${w.path}): ${w.intro} ${w.fact.join(" ")}.`).join("\n")}
 
 ## Launching in the UK, by home market
 
