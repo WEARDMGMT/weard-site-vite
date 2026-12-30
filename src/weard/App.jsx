@@ -1539,8 +1539,8 @@ function Header({ onNav, active, menuOpen, setMenuOpen }) {
       className={cn(
         "sticky top-0 z-40 border-b text-neutral-800 backdrop-blur transition-all duration-300",
         isScrolled
-          ? "border-neutral-200/80 bg-white/92 shadow-[0_10px_40px_rgba(15,23,42,0.12)]"
-          : "border-black/10 bg-white/88"
+          ? "border-neutral-200/80 bg-white/95 shadow-[0_10px_40px_rgba(15,23,42,0.12)]"
+          : "border-black/10 bg-white/95"
       )}
     >
       <div className={cn("max-w-7xl mx-auto px-4 flex items-center justify-between transition-all duration-300", isScrolled ? "py-2.5" : "py-3.5")}>
@@ -2232,6 +2232,27 @@ function MarketLinks({ onNav, current, title }) {
 
 // ======= SELECTED WORK (CASE STUDIES) =======
 // Wording lives in work.js.
+// The full campaigns page stays still: only the card you point at (or tab to) plays.
+function WorkStill({ work }) {
+  const ref = useRef(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const card = ref.current?.closest(".work-card");
+    if (!card || !work.loop || !window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return undefined;
+    const start = () => setOn(true);
+    const stop = () => setOn(false);
+    const events = [["mouseenter", start], ["focusin", start], ["mouseleave", stop], ["focusout", stop]];
+    events.forEach(([name, fn]) => card.addEventListener(name, fn));
+    return () => events.forEach(([name, fn]) => card.removeEventListener(name, fn));
+  }, [work.loop]);
+  return (
+    <>
+      <img ref={ref} src={work.cardImage || work.image} alt="" loading="lazy" decoding="async" />
+      {on && <video src={work.loop} autoPlay muted loop playsInline aria-hidden="true" />}
+    </>
+  );
+}
+
 function WorkClip({ work, creator }) {
   const own = ownClip(work, creator);
   const still = own ? `${own}.jpg` : work.cardImage || work.image;
@@ -2282,8 +2303,8 @@ function WorkIndex({ onNav }) {
       <div className="asiancy-orb asiancy-orb--one" aria-hidden="true" />
       <div className="asiancy-shell">
         <header className="market-hero">
-          <h1>Our work.</h1>
-          <p>Campaigns by WEARD creators, with the videos and links to the live posts.</p>
+          <h1>Campaigns.</h1>
+          <p>By WEARD creators, with the videos and links to the live posts.</p>
         </header>
         <div className="work-filter" role="group" aria-label="Filter by category">
           {["", ...WORK_CATEGORIES.filter((c) => LISTED.some((w) => w.category === c))].map((c) => (
@@ -2293,7 +2314,7 @@ function WorkIndex({ onNav }) {
         {STORIES.filter((s) => s.category === category).map((s) => (
           <SiteLink key={s.key} to={s.key} onNav={onNav} className="market-button">See the full {s.name} story <ArrowRight size={16} aria-hidden="true" /></SiteLink>
         ))}
-        <div className="work-index"><WorkCards items={items} onNav={onNav} /></div>
+        <div className="work-index"><WorkCards still items={items} onNav={onNav} /></div>
       </div>
     </section>
   );
@@ -2320,12 +2341,12 @@ function HomeWork({ onNav }) {
   return <WorkCards items={items} onNav={onNav} />;
 }
 
-function WorkCards({ items, onNav, creator }) {
+function WorkCards({ items, onNav, creator, still }) {
   return (
     <div className="work-cards" data-count={items.length}>
       {items.map((w) => (
         <SiteLink key={w.key} to={w.key} onNav={onNav} className="work-card">
-          <span className="work-card__media"><WorkClip work={w} creator={creator} /></span>
+          <span className="work-card__media">{still ? <WorkStill work={w} /> : <WorkClip work={w} creator={creator} />}</span>
           <span className="work-card__text">
             <WorkLogo work={w} />
             <strong>{w.title}</strong>
@@ -2514,7 +2535,7 @@ function WorkPage({ work, onNav }) {
 
         {others.length > 0 && (
           <section className="work-block work-block--more" aria-labelledby="more-work">
-            <h2 id="more-work">More work</h2>
+            <h2 id="more-work">More campaigns</h2>
             <WorkCards items={others} onNav={onNav} />
           </section>
         )}
@@ -2577,7 +2598,7 @@ function StoryPage({ story, at, onNav }) {
         ))}
         {others.length > 0 && (
           <section className="work-block work-block--more" aria-labelledby="more-work">
-            <h2 id="more-work">More work</h2>
+            <h2 id="more-work">More campaigns</h2>
             <WorkCards items={others} onNav={onNav} />
           </section>
         )}

@@ -138,7 +138,7 @@ const siteHreflang = (path) => [...SITE_LOCALES, { code: "en", htmlLang: "x-defa
 
 // Home page: keep its own meta, add content and links.
 const homeHtml = template.replace('<div id="root"></div>', fallback(
-  `<h1>WEARD Management: creator talent management, UK and Asia</h1><p>WEARD is a highly curated, culturally fluent talent company representing distinctive creators and building brand partnerships across the UK and Asia.</p>${rosterLinks}<p><a href="/work">Our work: creator campaign case studies</a></p>`
+  `<h1>WEARD Management: creator talent management, UK and Asia</h1><p>WEARD is a highly curated, culturally fluent talent company representing distinctive creators and building brand partnerships across the UK and Asia.</p>${rosterLinks}<p><a href="/work">Campaigns: creator campaign case studies</a></p>`
 )).replace("</head>", `${siteHreflang("/")}\n  </head>`);
 await write("dist/index.html", homeHtml);
 // Business-card QR code address: the home page (its canonical tag still points to /), served directly
@@ -208,20 +208,20 @@ const creatorLink = (slug) => `<a href="/creators/${slug}">${escapeHtml(share.fi
 for (const w of [WORK_INDEX, ...WORK, ...STORIES]) {
   const url = `${origin}${w.path}`;
   const inner = w === WORK_INDEX
-    ? `<h1>Our work</h1><p>${escapeHtml(w.metaDescription)}</p><ul>${LISTED.map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a>. ${escapeHtml(o.fact.join(" "))}.</li>`).join("")}</ul>`
-    : `<p><a href="/work">Our work</a></p><h1>${escapeHtml(w.title)}</h1><p>${escapeHtml(w.intro)}</p><p>${w.parts ? `Brands: ${w.parts.map((o) => `<a href="${o.path}">${escapeHtml(o.brand)}</a>`).join(", ")}` : `Brand: ${escapeHtml(w.brand)}`}. Creators: ${w.creators.map(creatorLink).join(", ")}.</p>`
+    ? `<h1>Campaigns</h1><p>${escapeHtml(w.metaDescription)}</p><ul>${LISTED.map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a>. ${escapeHtml(o.fact.join(" "))}.</li>`).join("")}</ul>`
+    : `<p><a href="/work">Campaigns</a></p><h1>${escapeHtml(w.title)}</h1><p>${escapeHtml(w.intro)}</p><p>${w.parts ? `Brands: ${w.parts.map((o) => `<a href="${o.path}">${escapeHtml(o.brand)}</a>`).join(", ")}` : `Brand: ${escapeHtml(w.brand)}`}. Creators: ${w.creators.map(creatorLink).join(", ")}.</p>`
       + `<h2>Results</h2><ul>${w.results.map(([n, label]) => `<li>${escapeHtml(n)} ${escapeHtml(label)}</li>`).join("")}</ul><p>${escapeHtml(w.note)}</p>`
       + (w.parts ? w.parts.map((o) => `<h2>${escapeHtml(o.title)}</h2>${o.did.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}`).join("") : `<h2>${escapeHtml(w.headline)}</h2>${w.did.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}`)
       + (w.brands ? `<h2>Brand by brand</h2><ul>${w.brands.map(([b, , v, text]) => `<li>${escapeHtml(b)}: ${v} views. ${escapeHtml(text)}</li>`).join("")}</ul>` : "")
       + (videos(w).length ? `<h2>Videos</h2><ul>${videos(w).map((p) => `<li>${escapeHtml(p.label)}: ${p.links.map((l) => `<a href="${l.url}" rel="noopener">${l.platform}</a>, ${l.views} views`).join("; ")}</li>`).join("")}</ul>` : "")
-      + `<h2>More work</h2><ul>${LISTED.filter((o) => o !== w).map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a></li>`).join("")}</ul>`;
+      + `<h2>More campaigns</h2><ul>${LISTED.filter((o) => o !== w).map((o) => `<li><a href="${o.path}">${escapeHtml(o.brand)}: ${escapeHtml(o.title)}</a></li>`).join("")}</ul>`;
   let html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(w.metaTitle)}</title>`)
     .replace(/(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${url}$2`)
     .replace('<div id="root"></div>', () => fallback(inner));
   const social = { description: w.metaDescription, "og:title": w.metaTitle, "og:description": w.metaDescription, "og:url": url, "twitter:title": w.metaTitle, "twitter:description": w.metaDescription };
   for (const [name, value] of Object.entries(social)) html = html.replace(new RegExp(`(<meta\\s+(?:property|name)="${name}"\\s+content=")[^"]*("\\s*/?>)`, "s"), (_, a, b) => `${a}${escapeHtml(value)}${b}`);
-  const crumbs = [["Home", "/"], ["Our work", "/work"], ...(w === WORK_INDEX ? [] : [[w.title, w.path]])];
+  const crumbs = [["Home", "/"], ["Campaigns", "/work"], ...(w === WORK_INDEX ? [] : [[w.title, w.path]])];
   const ld = jsonLd({ "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${origin}${path}` })) });
   await write(join("dist", `${w.path.slice(1)}.html`), html.replace("</head>", () => `${ld}\n  </head>`));
 }
