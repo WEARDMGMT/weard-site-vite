@@ -12,4 +12,7 @@ export const PAGE_META = {
   "not-found": { title: "Page Not Found | WEARD Management", description: "The requested page could not be found. Return to the WEARD Management homepage." },
 };
 
-export const creatorTitle = (name) => `${name} | Influencer Management by WEARD`;
+// Says who books them, so brands spot it among fan pages. Yen is searched for as "Loch Yen", and Immi has a
+// separate acting agent, so that title says influencer management.
+const TITLE_START = { "Yen": "Yen (Loch Yen): Management", "Immi Faith": "Immi Faith: Influencer Management" };
+export const creatorTitle = (name) => `${TITLE_START[name] || `${name}: Management`} & Brand Bookings | WEARD`;
