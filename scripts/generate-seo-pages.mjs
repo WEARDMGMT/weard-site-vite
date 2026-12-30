@@ -280,15 +280,12 @@ for (const l of ASIANCY_LANGS) {
   const switcher = `<p>${ASIANCY_LANGS.map((o) => `<a href="${o.path}" hreflang="${o.htmlLang}" lang="${o.htmlLang}">${escapeHtml(o.label)}</a>`).join(" · ")}</p>`;
   const inner = `${switcher}<h1>Asiancy</h1><p>${escapeHtml(t.kicker)}</p><h2>${escapeHtml(t.introLines.join(" "))}</h2><p>${escapeHtml(t.introCopy)}</p>`
     + (t.whoLine ? `<p>${escapeHtml(t.whoLine)}</p>` : "")
-    + (t.ukLaunch ? `<h2>${escapeHtml(t.ukLaunch.title.join(" "))}</h2><p>${escapeHtml(t.ukLaunch.answer)}</p><ol>${t.ukLaunch.steps.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join("")}</ol>` : "")
+    + (t.ukLaunch ? `<h2>${escapeHtml(t.ukLaunch.title.join(" "))}</h2><p>${escapeHtml(t.ukLaunch.answer)}</p>` : "")
     + `<h2>${escapeHtml(t.statementTitle.join(""))}</h2><p>${escapeHtml(t.statementBody)}</p>`
     + `<ul>${t.services.map(([title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join("")}</ul>`
-    + `<h2>${escapeHtml(t.campaignsTitle.join(" "))}</h2><p>${escapeHtml(t.campaignsIntro)}</p><ul>${t.campaignServices.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`
-    + `<h2>${escapeHtml(t.teamTitle.join(" "))}</h2><p>${escapeHtml(t.teamIntro)}</p>`
-    + `<h2>${escapeHtml(t.playbookTitle.join(" "))}</h2><ol>${t.steps.map(([, title, body]) => `<li><strong>${escapeHtml(title)}</strong>: ${escapeHtml(body)}</li>`).join("")}</ol>`
     + (t.faq ? `<h2>${escapeHtml(t.faqTitle)}</h2>${t.faq.map(([q, a]) => `<h3>${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p>`).join("")}` : "")
     + (l.code === "en" ? `<h2>Choose your home market</h2><ul>${MARKETS.map((m) => `<li><a href="${m.path}">${escapeHtml(m.name)} in the UK</a></li>`).join("")}</ul>` : "")
-    + `<p><a href="/contact">${escapeHtml(t.ctaButton)}</a></p>`;
+    + `<p><a href="/contact">${escapeHtml(t.callButton)}</a></p>`;
   const html = template
     .replace(/<html lang="[^"]*">/, `<html lang="${l.htmlLang}">`)
     .replace(/<title>.*?<\/title>/, `<title>${escapeHtml(t.metaTitle)}</title>`)
@@ -383,8 +380,6 @@ ${en.whoLine}
 ### ${en.ukLaunch.title.join(" ")}
 
 ${en.ukLaunch.answer}
-
-${en.ukLaunch.steps.map(([title, body], i) => `${i + 1}. ${title}: ${body}`).join("\n")}
 
 ### ${en.faqTitle}
 

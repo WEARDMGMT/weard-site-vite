@@ -193,11 +193,6 @@ body.weard-loading {
 .asiancy-steps p { margin-top: .65rem; color: rgba(255,255,255,.58); line-height: 1.65; }
 .asiancy-who { max-width: 760px; margin-top: 3rem; color: rgba(255,255,255,.72); font-size: .95rem; line-height: 1.7; }
 .asiancy-launch { margin-top: 6rem; }
-.asiancy-launch ol { display: grid; gap: .8rem; margin-top: 2rem; counter-reset: launch; }
-.asiancy-launch li { counter-increment: launch; display: grid; grid-template-columns: 2.2rem 1fr; align-items: start; gap: .2rem .8rem; padding: 1rem 1.1rem; border: 1px solid rgba(255,255,255,.13); border-radius: 1rem; font-weight: 400; letter-spacing: normal; }
-.asiancy-launch li::before { content: counter(launch, decimal-leading-zero); grid-row: span 2; width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: #38e8dc; font: 800 .8rem/1.6 monospace; }
-.asiancy-launch li strong { color: #fff; font-size: .95rem; }
-.asiancy-launch li span { color: rgba(255,255,255,.66); font-size: .9rem; line-height: 1.6; }
 .asiancy-faq { max-width: 900px; margin-top: 8rem; }
 .asiancy-faq h2 { margin: 1.25rem 0 2rem; font-size: clamp(2.2rem,4.5vw,4rem); font-weight: 900; line-height: .95; letter-spacing: -.05em; }
 .asiancy-faq details { border-top: 1px solid rgba(255,255,255,.16); }
@@ -1416,3 +1411,11 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .work-index .work-card__media { position: relative; background: #262626; }
 .work-index .work-card__media video { position: absolute; inset: 0; }
 @media (min-width: 801px) { .work-index .work-card__media { aspect-ratio: 1; } .work-index .work-card__media > * { object-position: 50% 35%; } }
+
+/* Asiancy: two ways to get in touch, used three times on the page */
+.asiancy-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.asiancy-page .asiancy-actions button { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; margin: 0; padding: .8rem 1.35rem; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: transparent; color: #fff; font-size: .95rem; font-weight: 700; letter-spacing: 0; text-transform: none; white-space: nowrap; transition: background .2s, color .2s; }
+.asiancy-page .asiancy-actions button:hover { background: #fff; color: #080808; transform: none; }
+.asiancy-page .asiancy-actions .is-main { border-color: #b8ff36; background: #b8ff36; color: #080808; }
+.asiancy-page .asiancy-actions .is-main:hover { background: #d2ff7d; border-color: #d2ff7d; }
+.asiancy-cta .asiancy-actions { flex-shrink: 0; margin-top: 0; }

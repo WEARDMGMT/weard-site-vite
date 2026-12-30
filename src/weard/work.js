@@ -385,7 +385,7 @@ export const ALL_WORK = [
     metaTitle: "HEYTEA UK Product Launch Campaign | WEARD",
     metaDescription: "How London food creator Jenna Chan introduced Chinese tea brand HEYTEA’s new lemon iced tea to the UK, with WEARD Management.",
     intro: "Jenna was already a HEYTEA regular. So when a new iced tea arrived, she had plenty to say about it.",
-    headline: "A HEYTEA regular tries the new one",
+    headline: "A HEYTEA regular tries the latest flavours",
     did: [
       "Jenna tasted the new lemon iced tea in store and showed how it is made.",
       "Then she gave her followers the launch date. The video reached 197K views.",

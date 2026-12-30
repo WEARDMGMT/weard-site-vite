@@ -2695,7 +2695,12 @@ function MarketPage({ market, onNav }) {
 function Asiancy({ onNav, lang = "en", onLang }) {
   const t = ASIANCY_COPY[lang] || ASIANCY_COPY.en;
   const services = t.services.map(([title, body], i) => [`0${i + 1}`, title, body]);
-  const { steps, deliverables, campaignServices } = t;
+  const actions = (
+    <div className="asiancy-actions">
+      <button type="button" className="is-main" onClick={() => onNav("contact", { mode: "call" })}>{t.callButton} <ArrowRight size={16} aria-hidden="true" /></button>
+      <button type="button" onClick={() => onNav("contact", { mode: "brand" })}>{t.briefButton} <ArrowRight size={16} aria-hidden="true" /></button>
+    </div>
+  );
 
   return (
     <section className="dark asiancy-page culture-page">
@@ -2736,7 +2741,7 @@ function Asiancy({ onNav, lang = "en", onLang }) {
             <p>{t.introLines[0]}<br />{t.introLines[1]}</p>
             <div className="asiancy-intro__copy">
               <p>{t.introCopy}</p>
-              <button type="button" onClick={() => onNav("contact")}>{t.introCta} <ArrowRight size={16} /></button>
+              {actions}
             </div>
           </div>
         </motion.div>
@@ -2761,9 +2766,7 @@ function Asiancy({ onNav, lang = "en", onLang }) {
             </div>
             <div>
               <p className="asiancy-deliverables__intro">{t.ukLaunch.answer}</p>
-              <ol>
-                {t.ukLaunch.steps.map(([title, body]) => <li key={title}><strong>{title}</strong><span>{body}</span></li>)}
-              </ol>
+              {actions}
             </div>
           </section>
         )}
@@ -2787,58 +2790,6 @@ function Asiancy({ onNav, lang = "en", onLang }) {
           ))}
         </div>
 
-        <motion.section
-          className="asiancy-deliverables"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          aria-labelledby="asiancy-campaigns-title"
-        >
-          <div>
-            <p className="asiancy-section-label">{t.campaignsLabel}</p>
-            <h2 id="asiancy-campaigns-title">{t.campaignsTitle[0]}<br />{t.campaignsTitle[1]}</h2>
-          </div>
-          <div>
-            <p className="asiancy-deliverables__intro">{t.campaignsIntro}</p>
-            <ul>
-              {campaignServices.map((service) => <li key={service}>{service}</li>)}
-            </ul>
-          </div>
-        </motion.section>
-
-        <motion.section
-          className="asiancy-deliverables"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          aria-labelledby="asiancy-deliverables-title"
-        >
-          <div>
-            <p className="asiancy-section-label">{t.teamLabel}</p>
-            <h2 id="asiancy-deliverables-title">{t.teamTitle[0]}<br />{t.teamTitle[1]}</h2>
-          </div>
-          <div>
-            <p className="asiancy-deliverables__intro">{t.teamIntro}</p>
-            <ul>
-              {deliverables.map((deliverable) => <li key={deliverable}>{deliverable}</li>)}
-            </ul>
-          </div>
-        </motion.section>
-
-        <div className="asiancy-playbook">
-          <div className="asiancy-playbook__head">
-            <p className="asiancy-section-label">{t.playbookLabel}</p>
-            <h2>{t.playbookTitle[0]}<br />{t.playbookTitle[1]}</h2>
-          </div>
-          <div className="asiancy-steps">
-            {steps.map(([eyebrow, title, body], index) => (
-              <motion.article key={eyebrow} initial={{ opacity: 0, x: 24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * .08 }}>
-                <span>{eyebrow}</span><h3>{title}</h3><p>{body}</p>
-              </motion.article>
-            ))}
-          </div>
-        </div>
-
         {t.faq && (
           <section className="asiancy-faq" aria-labelledby="asiancy-faq-title">
             <p className="asiancy-section-label">{t.faqLabel}</p>
@@ -2858,9 +2809,7 @@ function Asiancy({ onNav, lang = "en", onLang }) {
 
         <div className="asiancy-cta">
           <div><span>{t.ctaLabel}</span><p>{t.ctaLines[0]}<br />{t.ctaLines[1]}</p></div>
-          <button type="button" onClick={() => onNav("contact")}>
-            {t.ctaButton} <ArrowRight size={18} />
-          </button>
+          {actions}
         </div>
       </div>
     </section>
@@ -2918,7 +2867,7 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
           </article>
         </div>
       </div>
-      <div className="mx-auto max-w-7xl px-4 pb-16">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:pt-20">
         <div className="roster-promise">
           <div>
             <p>Curated by WEARD</p>
@@ -4318,7 +4267,8 @@ function Terms() {
 }
 // ======= CONTACT =======
 function Contact({ creatorName = "", creatorNames = [], initialMode = "default" }) {
-  const [mode, setMode] = useState(initialMode);
+  const wantsCall = initialMode === "call";
+  const [mode, setMode] = useState(wantsCall ? "brand" : initialMode);
   const isShortlist = creatorNames.length > 1;
   const [isSendingBrand, setIsSendingBrand] = useState(false);
   const [isSendingTalent, setIsSendingTalent] = useState(false);
@@ -4332,7 +4282,7 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
     number: "",
     budget: "",
     timeline: "",
-    outline: creatorName ? tr(`I'm interested in collaborating with ${creatorName}.`) : "",
+    outline: creatorName ? tr(`I'm interested in collaborating with ${creatorName}.`) : wantsCall ? tr("I'd like to set up a call. Good times for me:") : "",
   });
   const [talent, setTalent] = useState({
     name: "",
@@ -4405,7 +4355,7 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
       return;
     }
     setBrandNotice("");
-    const subject = `${creatorName ? `Enquiry about ${creatorName}` : "WEARD Brief"} - ${safeForm.brand}`;
+    const subject = `${creatorName ? `Enquiry about ${creatorName}` : wantsCall ? "Call request" : "WEARD Brief"} - ${safeForm.brand}`;
     const body =
       `Brand: ${safeForm.brand}\n` +
       `Role: ${safeForm.role}\n` +
@@ -4551,7 +4501,7 @@ function Contact({ creatorName = "", creatorNames = [], initialMode = "default" 
             UK ↔ APAC · CREATOR CAMPAIGNS · TALENT MANAGEMENT
           </div>
           <h1 className="mt-4 text-5xl sm:text-7xl font-black uppercase leading-[0.92] tracking-tight text-neutral-900 dark:text-white whitespace-pre-line">
-            {mode === "talent" ? "WANT TO JOIN\nTHE ROSTER?" : isShortlist ? "ENQUIRE ABOUT\nYOUR SHORTLIST" : creatorName ? `ENQUIRE ABOUT\n${creatorName}` : "LET’S BUILD\nSOMETHING"}
+            {mode === "talent" ? "WANT TO JOIN\nTHE ROSTER?" : isShortlist ? "ENQUIRE ABOUT\nYOUR SHORTLIST" : creatorName ? `ENQUIRE ABOUT\n${creatorName}` : wantsCall ? "SET UP\nA CALL" : "LET’S BUILD\nSOMETHING"}
           </h1>
           <p className="mt-5 max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-300">
             {mode === "talent"
