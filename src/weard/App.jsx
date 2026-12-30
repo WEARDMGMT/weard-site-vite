@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
 import { MARKETS, MARKET_STEPS, marketFromPath } from "./markets.js";
-import { homePicks, LISTED, STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
+import { ownClip, homePicks, LISTED, STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
 import { ASIANCY_COPY, ASIANCY_LANGS, asiancyLangFromPath } from "./asiancy-i18n.js";
 import { HTML_LANG, LOCALE, localPath, tr } from "../i18n/index.js";
 import { SITE_META } from "../i18n/meta.js";
@@ -1737,7 +1737,12 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
   } = creator;
   // Case studies are in English only, so other languages keep the plain list.
   const deals = LOCALE === "en" ? dealsFor(creatorSlug(creator)) : [];
-  // Creators with case studies get one list: those deals, then any other brand they have worked with.
+  // Their three biggest campaigns get cards; every other brand goes in one line underneath.
+  const selected = [...new Set(deals.map((d) => d.to))].map((key) => LISTED.find((w) => w.key === key)).filter(Boolean).slice(0, 3);
+  const moreDeals = deals.filter((d) => {
+    const card = selected.find((w) => w.key === d.to);
+    return !card || (card.brands && card.brands.findIndex(([brand]) => brand === d.brand) > 2);
+  });
   const isNew = (brand) => !deals.some((d) => d.brand.toLowerCase() === brand.toLowerCase());
   const otherBrands = deals.length > 0
     ? [...new Set([...collaboration_groups.flatMap((g) => g.brands), ...recent_campaigns.filter((c) => !c.category).map((c) => c.brand)])].filter(isNew)
@@ -1853,12 +1858,12 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
         ← Back to Roster
       </button>
 
-      <div className="mt-8 grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] gap-10 lg:gap-14 items-start">
+      <div className="profile-top mt-8 grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] gap-10 lg:gap-x-14 lg:gap-y-8 items-start">
         {/* Media */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:contents">
           <div
             ref={mediaRef}
-            className="relative overflow-hidden rounded-[2rem] bg-neutral-100/80 dark:bg-neutral-900/90 shadow-[0_30px_80px_-40px_rgba(17,24,39,0.55)]"
+            className="profile-photo relative overflow-hidden rounded-[2rem] bg-neutral-100/80 dark:bg-neutral-900/90 shadow-[0_30px_80px_-40px_rgba(17,24,39,0.55)]"
           >
             <div className="relative aspect-[4/5] sm:aspect-[3/4]">
               <img
@@ -1923,7 +1928,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
         </div>
 
         {/* Meta */}
-        <div>
+        <div className="profile-meta">
           {/* Tags + socials */}
           <div className="flex items-center gap-2.5 flex-wrap">
             {tags.slice(0, 3).map((t) => (
@@ -2026,6 +2031,20 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
             </div>
           )}
 
+          <div className="mt-9">
+            <p className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
+              why brands collab with {whyBrandsCollabTitle}
+            </p>
+            <ul className="profile-why mt-3 space-y-2 text-neutral-600 dark:text-neutral-300">
+              {whyBrandsCollabItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div className="profile-facts">
           {performance_insights.length > 0 && (
             <div className="mt-9">
               <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">Recent Performance</div>
@@ -2050,9 +2069,9 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
             </div>
           )}
 
-          <div className="mt-10 grid gap-8 md:grid-cols-2">
+          <div className="contents">
             {!audience_insights?.top_location ? (
-              <div className="px-1">
+              <div>
                 <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">Audience Insights</div>
                 <div className="mt-4 rounded-2xl border border-black/5 bg-white/60 px-5 py-5 shadow-[0_8px_28px_-20px_rgba(0,0,0,0.6)] dark:border-white/10 dark:bg-white/[0.03]">
                   <p className="text-base font-medium">Full audience breakdown available on request.</p>
@@ -2060,9 +2079,10 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                 </div>
               </div>
             ) : (
-            <div className="px-1">
+            <div>
               <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">Audience Insights</div>
-              <div className="mt-4 rounded-2xl border border-black/5 bg-white/60 px-5 py-5 shadow-[0_8px_28px_-20px_rgba(0,0,0,0.6)] backdrop-blur-[2px] dark:border-white/10 dark:bg-white/[0.03]">
+              <div className="profile-audience mt-4">
+              <div className=" rounded-2xl border border-black/5 bg-white/60 px-5 py-5 shadow-[0_8px_28px_-20px_rgba(0,0,0,0.6)] backdrop-blur-[2px] dark:border-white/10 dark:bg-white/[0.03]">
                 <p className="text-6xl font-semibold leading-none tracking-tight">{audience_insights?.top_location?.pct || 0}%</p>
                 <p className="mt-1 text-xs uppercase tracking-[0.18em] text-neutral-500">of audience from</p>
                 <p className="mt-2 text-2xl font-medium leading-tight tracking-tight">{audience_insights?.top_location?.name || top_audience[0] || "UK"}</p>
@@ -2074,7 +2094,8 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                   <p><span className="text-neutral-600 dark:text-neutral-300">Age:</span> <span className="text-neutral-700 dark:text-neutral-200">{audience_insights?.age_range || "-"}</span></p>
                 </div>
               </div>
-              <div className="mt-5">
+              <div>
+              <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] uppercase tracking-[0.2em] text-neutral-500">Gender Split</span>
                   <span className="text-sm text-neutral-600 dark:text-neutral-300">{audience_insights?.gender_split?.female || 0}% Female • {audience_insights?.gender_split?.male || 0}% Male</span>
@@ -2097,26 +2118,15 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                 ))}
                 </div>
               </div>
+              </div>
+              </div>
             </div>
             )}
 
-            <div className="px-1">
-              {deals.length > 0 && (
-                <div className="profile-deals">
-                  <h2 className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">Brand deals</h2>
-                  <ul>{deals.map((d) => (
-                    <li key={d.brand}><SiteLink to={d.to} onNav={(k) => window.weardNav?.(k)}>
-                      <WorkLogo work={d} />
-                      <span><strong>{d.brand}</strong><span>{d.result}</span></span>
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </SiteLink></li>
-                  ))}</ul>
-                  {otherBrands.length > 0 && <p className="profile-deals__more">Also worked with {otherBrands.join(", ")}.</p>}
-                </div>
-              )}
-              {(otherGroups.length > 0 || otherCampaigns.length > 0) && <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
+            {(otherGroups.length > 0 || otherCampaigns.length > 0) && <div>
+              <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
                 {name === "I'm Hungry In London" ? "Ideal Brand Partnerships" : "Featured Partnerships"}
-              </div>}
+              </div>
               {otherGroups.length > 0 && (
                 <div className="mt-4 space-y-5">
                   {otherGroups.map((group) => (
@@ -2133,7 +2143,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                   ))}
                 </div>
               )}
-              <div className={`${otherGroups.length > 0 ? "mt-5" : "mt-4"} grid gap-3`}>
+              <div className={`${otherGroups.length > 0 ? "mt-5" : "mt-4"} profile-partners`}>
                 {otherCampaigns.map((campaign) => (
                   <div key={`${campaign.brand}-${campaign.year}`} className="group rounded-2xl border border-black/5 bg-white/60 px-4 py-4 shadow-[0_8px_28px_-20px_rgba(0,0,0,0.6)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-24px_rgba(0,0,0,0.65)] dark:border-white/10 dark:bg-white/[0.03]">
                     <p className="mt-2 text-base font-semibold">{campaign.brand}</p>
@@ -2141,25 +2151,19 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                   </div>
                 ))}
               </div>
-              <div className="mt-7">
-                <p className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
-                  why brands collab with {whyBrandsCollabTitle}
-                </p>
-                
-                <ul className="mt-3 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
-                  {whyBrandsCollabItems.map((item) => (
-                    <li key={item}>• {item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            </div>}
           </div>
-        </div>
       </div>
-      {LOCALE === "en" && LISTED.some((w) => w.creators.includes(creatorSlug(creator))) && (
+      {selected.length > 0 && (
         <section className="work-block work-block--profile" aria-labelledby="profile-work">
           <h2 id="profile-work">Selected work</h2>
-          <WorkCards items={LISTED.filter((w) => w.creators.includes(creatorSlug(creator))).slice(0, 3)} onNav={(k) => window.weardNav?.(k)} />
+          <WorkCards items={selected} creator={creatorSlug(creator)} onNav={(k) => window.weardNav?.(k)} />
+          {moreDeals.length + otherBrands.length > 0 && (
+            <p className="profile-more">Also worked with {[
+              ...moreDeals.map((d) => <SiteLink key={d.brand} to={d.to} onNav={(k) => window.weardNav?.(k)}>{d.brand}</SiteLink>),
+              ...otherBrands,
+            ].flatMap((brand, n) => (n ? [", ", brand] : [brand]))}.</p>
+          )}
         </section>
       )}
       {onJoin && (
@@ -2228,7 +2232,9 @@ function MarketLinks({ onNav, current, title }) {
 
 // ======= SELECTED WORK (CASE STUDIES) =======
 // Wording lives in work.js.
-function WorkClip({ work }) {
+function WorkClip({ work, creator }) {
+  const own = ownClip(work, creator);
+  const still = own ? `${own}.jpg` : work.cardImage || work.image;
   const ref = useRef(null);
   const [near, setNear] = useState(false);
   // The still loads as the card comes close, so a long page stays light.
@@ -2246,9 +2252,9 @@ function WorkClip({ work }) {
     io.observe(v);
     return () => io.disconnect();
   }, []);
-  return work.loop
-    ? <video ref={ref} src={work.loop} poster={near ? work.cardImage || work.image : undefined} muted loop playsInline preload="none" aria-hidden="true" />
-    : <img src={work.cardImage || work.image} alt="" loading="lazy" decoding="async" />;
+  return own || work.loop
+    ? <video ref={ref} src={own ? `${own}.mp4` : work.loop} poster={near ? still : undefined} muted loop playsInline preload="none" aria-hidden="true" />
+    : <img src={still} alt="" loading="lazy" decoding="async" />;
 }
 
 function WorkLogo({ work }) {
@@ -2314,12 +2320,12 @@ function HomeWork({ onNav }) {
   return <WorkCards items={items} onNav={onNav} />;
 }
 
-function WorkCards({ items, onNav }) {
+function WorkCards({ items, onNav, creator }) {
   return (
     <div className="work-cards" data-count={items.length}>
       {items.map((w) => (
         <SiteLink key={w.key} to={w.key} onNav={onNav} className="work-card">
-          <span className="work-card__media"><WorkClip work={w} /></span>
+          <span className="work-card__media"><WorkClip work={w} creator={creator} /></span>
           <span className="work-card__text">
             <WorkLogo work={w} />
             <strong>{w.title}</strong>

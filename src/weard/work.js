@@ -546,3 +546,18 @@ export const homePicks = (seen = [], random = Math.random) => {
   const third = rest.find((w) => w !== second && !w.creators.some((c) => second.creators.includes(c))) || rest[1];
   return [lead, second, third].filter(Boolean);
 };
+
+// On a creator's own profile, a campaign shared by several creators shows that
+// creator's clip. Files: public/media/work/own/<campaign>-<creator>.mp4 and .jpg
+const OWN_CLIPS = {
+  "work-autotrader": ["jno-pwnr"],
+  "work-darry-ring": ["very-british-problems"],
+  "work-heypolo": ["very-british-korean", "the-olive-tree-family"],
+  "work-highland-titles": ["the-olive-tree-family"],
+  "work-kitchen-joy": ["very-british-problems"],
+  "work-klook": ["imhungryinlondon"],
+  "work-simify": ["very-british-korean", "jno-pwnr"],
+  "work-yepoda": ["alissa-eady"],
+};
+export const ownClip = (work, creator) =>
+  (OWN_CLIPS[work.key]?.includes(creator) ? `/media/work/own/${work.key.slice(5)}-${creator}` : null);

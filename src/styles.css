@@ -1252,7 +1252,7 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .work-home__inner { width: min(1180px, 100%); margin-inline: auto; }
 .work-home h2, .work-block h2 { margin-top: 1.25rem; font-size: clamp(2rem, 3.8vw, 3.4rem); font-weight: 900; line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
 .work-block { margin-top: 7rem; }
-.work-block--profile { width: min(1180px, 100% - 2rem); margin: 3rem auto 0; }
+.work-block--profile { margin: 4rem 0 0; }
 .work-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2.5rem; }
 .work-cards[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 380px)); }
 .work-cards[data-count="1"] { grid-template-columns: minmax(0, 380px); }
@@ -1344,17 +1344,6 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .work-part .work-posts li { flex: 0 0 265px; }
 @media (max-width: 359px) { .header-tag { display: none; } }
 @media (max-width: 480px) { .profile-stats .stat-card { padding-inline: .5rem; } .profile-stats .stat-card > div:first-child { font-size: clamp(1.1rem, 6vw, 1.5rem); letter-spacing: -.02em; } }
-.profile-deals { margin-bottom: 2rem; }
-.profile-deals ul { display: grid; gap: .6rem; margin-top: 1rem; }
-.profile-deals a { display: flex; align-items: center; gap: 1rem; min-height: 76px; padding: .7rem 1.1rem .7rem .7rem; border: 1px solid rgba(0,0,0,.09); border-radius: 1rem; background: #fff; transition: transform .2s, border-color .2s; }
-.profile-deals a:hover { transform: translateY(-2px); border-color: rgba(0,0,0,.35); }
-.profile-deals a > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.35; }
-.profile-deals strong { display: block; font-weight: 700; }
-.profile-deals a > span > span { color: #5b5b5b; font-size: .85rem; }
-.profile-deals .work-card__logo { flex-shrink: 0; width: 88px; height: 50px; border: 1px solid rgba(0,0,0,.07); }
-.profile-deals .work-card__logo--dark { border: 0; }
-.profile-deals svg { flex-shrink: 0; }
-.profile-deals__more { margin-top: 1rem; color: #5b5b5b; font-size: .85rem; line-height: 1.5; }
 .work-card__logo--set { width: auto; max-width: 100%; gap: .9rem; align-self: flex-start; }
 .work-card__logo--set img { flex: 0 1 58px; width: 58px; min-width: 0; max-height: 30px; }
 @media (max-width: 640px) { .work-card__logo--set { gap: .6rem; padding-inline: .6rem; } .work-card__logo--set img:nth-child(n+3), .work-card__logo--set b { display: none; } }
@@ -1399,3 +1388,28 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
   .work-index .work-cards[data-count] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body:has(.work-page--index) > #root header.sticky > div:first-child { max-width: min(1744px, calc(100% - 4rem)); }
 }
+
+/* Creator profiles: photo and story side by side, then full-width rows so no half is left empty */
+.profile-facts { display: grid; gap: 3rem; margin-top: 3.5rem; }
+.profile-facts > .mt-9 { margin-top: 0; }
+.profile-audience { display: grid; gap: 1.5rem; }
+.profile-partners { display: grid; gap: .75rem; }
+.profile-why li { position: relative; padding-left: 1.1rem; }
+.profile-why li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: #7c3aed; }
+@media (min-width: 640px) { .profile-partners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 801px) {
+  .profile-audience { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; align-items: center; }
+  .work-block--profile .work-cards[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+  .work-block--profile .work-cards[data-count="1"] .work-card__media { width: 38%; }
+  .work-block--profile .work-cards[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) { .profile-partners { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .profile-top { grid-template-rows: auto 1fr; }
+  .profile-photo { grid-column: 1; grid-row: 1 / span 2; }
+  .profile-meta { grid-column: 2; grid-row: 1; }
+  .profile-top .profile-stats { grid-column: 2; grid-row: 2; align-self: end; justify-content: flex-start; }
+  .profile-top .profile-stats > * { flex: 1 1 0; }
+}
+.profile-more { margin-top: 1.5rem; color: #5b5b5b; font-size: .95rem; line-height: 1.8; }
+.profile-more a { color: rgb(23 23 23); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
