@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { LANDING as MARKETS, marketFromPath } from "../src/weard/markets.js";
+import { LISTED } from "../src/weard/work.js";
 
 test("market pages are complete, unique and point at real creators", () => {
   const slugs = new Set(JSON.parse(readFileSync("src/weard/creator-share.json", "utf8")).map((c) => c.slug));
@@ -9,6 +10,7 @@ test("market pages are complete, unique and point at real creators", () => {
   for (const m of MARKETS) {
     assert.ok(m.metaTitle.length <= 70 && m.metaDescription.length <= 180, m.key);
     for (const [slug] of m.creators) assert.ok(slugs.has(slug), slug);
+    for (const key of m.work || []) assert.ok(LISTED.some((w) => w.key === key), `${m.key}: ${key}`);
     assert.equal(marketFromPath(`${m.path}/`), m);
   }
   assert.equal(marketFromPath("/asiancy"), null);

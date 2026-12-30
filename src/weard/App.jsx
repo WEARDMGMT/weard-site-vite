@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ROSTER_STATS from "./roster-stats.json";
 import { PAGE_META, creatorTitle } from "./page-meta.js";
-import { LANDING, MARKETS, MARKET_STEPS, UGC, marketFromPath } from "./markets.js";
+import { LANDING, MARKETS, MARKET_STEPS, SERVICES, marketFromPath } from "./markets.js";
 import { ownClip, homePicks, LISTED, STORIES, WORK, WORK_CATEGORIES, dealsFor, storyFor, workFromPath } from "./work.js";
 import { countClick, countView, watchClicks, watchReading } from "./count.js";
 import { ARTICLES, articleFor, articleFromPath, linkParts, minutesToRead } from "./articles.js";
@@ -2840,7 +2840,7 @@ function MarketPage({ market, onNav }) {
           {market.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
 
-        <MarketLinks onNav={onNav} current={market.key} title={market === UGC ? "Launching in the UK?" : "Other markets"} />
+        <MarketLinks onNav={onNav} current={market.key} title={SERVICES.includes(market) ? "Launching in the UK?" : "Other markets"} />
 
         <div className="asiancy-cta">
           <div><span>Ready when you are</span><p>{closing[0]}<br />{closing[1]}</p></div>
@@ -5155,7 +5155,6 @@ function Footer({ onNav, onCookies }) {
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm justify-center md:justify-end">
           {LOCALE === "en" && <SiteLink to="work" onNav={onNav} className="underline">Campaigns</SiteLink>}
           {LOCALE === "en" && <SiteLink to="articles" onNav={onNav} className="underline">Articles</SiteLink>}
-          {LOCALE === "en" && <SiteLink to={UGC.key} onNav={onNav} className="underline">UGC creators</SiteLink>}
           <SiteLink to="contact" onNav={onNav} className="underline">Contact</SiteLink>
           <SiteLink to="privacy" onNav={onNav} className="underline">Privacy</SiteLink>
           <SiteLink to="terms" onNav={onNav} className="underline">Terms</SiteLink>
@@ -5163,9 +5162,12 @@ function Footer({ onNav, onCookies }) {
           <a href="https://www.instagram.com/weardmgmt" target="_blank" rel="noopener noreferrer" className="underline">Instagram</a>
         </div>
         {LOCALE === "en" && (
-          <nav aria-label="Launching in the UK" className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400 md:col-span-3 md:justify-start">
+          <nav aria-label="Markets and services" className="flex flex-wrap justify-center gap-x-4 gap-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400 md:col-span-3 md:justify-start">
             <span className="w-full text-center font-semibold md:w-auto">Launching in the UK?</span>
             {MARKETS.map((m) => <SiteLink key={m.key} to={m.key} onNav={onNav} className="underline">{m.name}</SiteLink>)}
+            <span className="hidden h-0 w-full md:block" aria-hidden="true" />
+            <span className="w-full text-center font-semibold md:w-auto">Looking for something else?</span>
+            {SERVICES.map((m) => <SiteLink key={m.key} to={m.key} onNav={onNav} className="underline">{m.short}</SiteLink>)}
           </nav>
         )}
       </div>

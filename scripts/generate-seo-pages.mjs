@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { execSync } from "node:child_process";
 import { ASIANCY_COPY, ASIANCY_LANGS } from "../src/weard/asiancy-i18n.js";
-import { LANDING, MARKETS, MARKET_STEPS, UGC } from "../src/weard/markets.js";
+import { LANDING, MARKETS, MARKET_STEPS, SERVICES } from "../src/weard/markets.js";
 import { LISTED, STORIES, WORK } from "../src/weard/work.js";
 import { ARTICLES, articleFor, linkParts } from "../src/weard/articles.js";
 import { PAGE_META, creatorTitle } from "../src/weard/page-meta.js";
@@ -68,7 +68,7 @@ const asCreator = (category) => (/creator$/i.test(category) ? category : `${cate
 const compact = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
 const navHtml = `<nav aria-label="Primary"><a href="/">Home</a> <a href="/about">About Us</a> <a href="/roster">Roster</a> <a href="/work">Campaigns</a> <a href="/asiancy">Asiancy</a> <a href="/articles">Articles</a> <a href="/contact">Contact</a></nav>`;
 const rosterLinks = `<h2>Our creators</h2><ul>${share.map((c) => `<li><a href="/creators/${c.slug}">${escapeHtml(c.name)}</a>: ${escapeHtml(c.category)}. ${escapeHtml(c.summary)}</li>`).join("")}</ul>`;
-const footerHtml = `<footer><p>Launching in the UK? ${MARKETS.map((m) => `<a href="${m.path}">${escapeHtml(m.name)}</a>`).join(" · ")}</p><p><a href="/work">Campaigns</a> · <a href="/articles">Articles</a> · <a href="${UGC.path}">UGC creators</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:info@weardmgmt.com">info@weardmgmt.com</a></p><p>© WEARD Management Limited</p></footer>`;
+const footerHtml = `<footer><p>Launching in the UK? ${MARKETS.map((m) => `<a href="${m.path}">${escapeHtml(m.name)}</a>`).join(" · ")}</p><p><a href="/work">Campaigns</a> · <a href="/articles">Articles</a> · ${SERVICES.map((m) => `<a href="${m.path}">${escapeHtml(m.short)}</a>`).join(" · ")} · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:info@weardmgmt.com">info@weardmgmt.com</a></p><p>© WEARD Management Limited</p></footer>`;
 const creatorHtml = (c) => {
   const s = stats[c.slug] || {};
   const reach = [
@@ -210,7 +210,7 @@ for (const m of LANDING) {
     + `<h2>${m.creatorsLabel || "Creators to consider"}</h2><p>${escapeHtml(m.experience)}</p><ul>${m.creators.map(([slug, why]) => `<li><a href="/creators/${slug}">${escapeHtml(share.find((c) => c.slug === slug).name)}</a>: ${escapeHtml(why)}</li>`).join("")}</ul>`
     + `<h2>How it works</h2><ol>${items(m.steps || MARKET_STEPS)}</ol>`
     + `<h2>Questions brands ask</h2>${m.faq.map(([q, a]) => `<h3>${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p>`).join("")}`
-    + `<h2>${m === UGC ? "Launching in the UK?" : "Other markets"}</h2><ul>${MARKETS.filter((o) => o !== m).map((o) => `<li><a href="${o.path}">${escapeHtml(o.name)} in the UK</a></li>`).join("")}</ul>`;
+    + `<h2>${SERVICES.includes(m) ? "Launching in the UK?" : "Other markets"}</h2><ul>${MARKETS.filter((o) => o !== m).map((o) => `<li><a href="${o.path}">${escapeHtml(o.name)} in the UK</a></li>`).join("")}</ul>`;
   let html = template
     .replace(/<title>.*?<\/title>/, () => `<title>${escapeHtml(m.metaTitle)}</title>`)
     .replace(/(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${url}$2`)
@@ -218,7 +218,7 @@ for (const m of LANDING) {
   const social = { description: m.metaDescription, "og:title": m.metaTitle, "og:description": m.metaDescription, "og:url": url, "twitter:title": m.metaTitle, "twitter:description": m.metaDescription };
   for (const [name, value] of Object.entries(social)) html = html.replace(new RegExp(`(<meta\\s+(?:property|name)="${name}"\\s+content=")[^"]*("\\s*/?>)`, "s"), (_, a, b) => `${a}${escapeHtml(value)}${b}`);
   const ld = jsonLd({ "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: m.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })
-    + jsonLd({ "@type": "Service", "@id": `${url}#service`, name: m.title.join(" ").replace(/\.$/, ""), serviceType: m === UGC ? "UGC content creation" : "Influencer marketing", description: m.metaDescription, url, provider: { "@id": `${origin}/#organization` }, ...(m !== UGC && { areaServed: "United Kingdom" }) });
+    + jsonLd({ "@type": "Service", "@id": `${url}#service`, name: m.title.join(" ").replace(/\.$/, ""), serviceType: m.serviceType || "Influencer marketing", description: m.metaDescription, url, provider: { "@id": `${origin}/#organization` }, ...(MARKETS.includes(m) ? { areaServed: "United Kingdom" } : m.area && { areaServed: m.area }) });
   await write(join("dist", `${m.path.slice(1)}.html`), html.replace("</head>", () => `${ld}\n  </head>`));
 }
 
@@ -402,7 +402,7 @@ await writeFile("dist/llms.txt", `# WEARD Management
 - [About](${origin}/about): WEARD's creator-first, culturally fluent approach.
 - [Creator roster](${origin}/roster): Every creator WEARD represents.
 - [Asiancy](${origin}/asiancy): UK–Asia influencer marketing and UK launch campaigns for Asian brands.
-- [${UGC.name}](${origin}${UGC.path}): ${UGC.metaDescription}
+${SERVICES.map((m) => `- [${m.name}](${origin}${m.path}): ${m.metaDescription}`).join("\n")}
 - [Contact](${origin}/contact): Brand campaign enquiries and creator representation applications.
 
 ## Case studies

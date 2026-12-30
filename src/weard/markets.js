@@ -149,7 +149,7 @@ export const MARKET_STEPS = [
 
 // A service page, not a home market. It uses the same layout, with its own labels.
 export const UGC = {
-  key: "asian-ugc-creators", path: "/asian-ugc-creators", name: "Asian UGC creators",
+  key: "asian-ugc-creators", path: "/asian-ugc-creators", name: "Asian UGC creators", short: "UGC creators", serviceType: "UGC content creation",
   metaTitle: "Asian UGC Creators in the UK and Abroad | WEARD",
   metaDescription: "Book Asian UGC creators in the UK and abroad. WEARD finds the creator, manages the brief and gets you videos for your ads, website and social pages.",
   title: ["Asian UGC creators", "in the UK and abroad."],
@@ -190,7 +190,128 @@ export const UGC = {
   closing: ["Got a product?", "Let’s film it."],
 };
 
+// Pages for what brands type into Google. Same layout as the pages above.
+const AGENCY = {
+  key: "influencer-agency-london", path: "/influencer-agency-london", name: "Influencer talent agency, London", short: "London agency", area: "United Kingdom",
+  metaTitle: "Influencer Talent Agency in London | WEARD Management",
+  metaDescription: "WEARD is a London influencer talent agency. We manage creators in food, family, comedy, money and beauty, and run campaigns for brands from brief to results.",
+  title: ["An influencer talent agency", "in London."],
+  answer: "WEARD Management is a London talent agency for creators and the brands that want to work with them. We manage a small roster across food, family, comedy, money and beauty, so you deal with people who know each creator well. Our creators have worked with Monzo, Disney and IKEA.",
+  label: "WEARD Management", cta: "Tell us about your campaign", pointsLabel: "What we do",
+  pointsTitle: ["One team, from first", "idea to final post."],
+  points: [
+    ["Find the right creator", "We look at who follows them, what they talk about and whether they’d use your product anyway. If someone outside our roster fits better, we’ll say so and book them."],
+    ["Shape the idea", "You bring the message. The creator brings the way to say it that their followers will actually watch."],
+    ["Look after the details", `Contracts, dates, approvals and usage rights. ${AD_RULE}`],
+    ["Connect the UK and Asia", "Asiancy, our UK–Asia service, helps Asian brands launch here and UK brands reach audiences there."],
+  ],
+  creatorsLabel: "Some of our roster", creatorsTitle: "Meet a few of them.",
+  experience: "Four very different creators, and four very different comment sections.",
+  creators: [
+    ["the-olive-tree-family", "Family life and travel, from Scotland"],
+    ["imhungryinlondon", "Jenna covers London food and days out"],
+    ["very-british-problems", "Rob finds the comedy in being British"],
+    ["joshua-chima", "Money, careers and working life"],
+  ],
+  workTitle: "Campaigns we’re proud of.", work: ["work-monzo", "work-disney", "work-ikea"],
+  steps: [
+    ["Send a short brief", "Your product, who you want to reach, timing and budget range."],
+    ["We suggest creators", "A shortlist with audience details and a clear reason for each person."],
+    ["We manage the campaign", "Contracts, briefs, approvals, ad labels and posting dates."],
+    ["You see what worked", "Views, clicks, codes and sales where they can be tracked, and what to do next."],
+  ],
+  faq: [
+    ["What does an influencer talent agency do?", "It looks after creators’ careers and handles their work with brands. That covers finding campaigns, agreeing fees and contracts, planning content and making sure everyone does what they said they would."],
+    ["Do you only work with London creators?", "No. We’re based in London, but our creators live across the UK, including Scotland and Wales, and in Thailand."],
+    ["How do I book a WEARD creator?", "Send us a brief with your product, timing and budget range. We’ll reply with who fits and what they could do."],
+    COST,
+    ["Can creators apply to join WEARD?", "Yes. Send us your social links and a few lines about what you make through our contact page. We keep the roster small, so we take our time."],
+  ],
+  closing: ["Got a campaign", "in mind?"],
+};
+
+const FOOD = {
+  key: "food-influencers-london", path: "/food-influencers-london", name: "Food influencers in London", short: "Food creators", area: "United Kingdom",
+  metaTitle: "Food Influencers and Creators in London | WEARD",
+  metaDescription: "Work with London food creators through WEARD, for restaurant openings, food and drink launches, and recipes. Meet Jenna of I’m Hungry In London and more.",
+  title: ["Food creators in London,", "and beyond."],
+  answer: "WEARD Management represents food creators in London and across the UK, and books them for restaurants, food brands and drinks. Jenna, known as I’m Hungry In London, is our go-to for the capital. We also have home cooks and family foodies, including creators in Cardiff.",
+  label: "Food and drink by WEARD", cta: "Tell us what’s on the menu", pointsLabel: "What they can do",
+  pointsTitle: ["Good food deserves", "an audience."],
+  points: [
+    ["Fill a restaurant", "Openings, new menus and quiet Tuesdays. A local creator shows what to order, what it’s like inside and how to get there."],
+    ["Launch a product", "A first taste, an honest reaction and where to buy it, in time for the day it reaches the shelves."],
+    ["Cook with it", "Quick recipes filmed in a real kitchen, so people can picture your sauce doing more than sitting in the cupboard."],
+    ["Get the labels right", `Alcohol has extra UK advertising rules, and so do health claims about food. ${AD_RULE}`],
+  ],
+  creatorsLabel: "Food creators", creatorsTitle: "Come hungry.",
+  experience: "Eating out or cooking in, there’s someone here for both.",
+  creators: [
+    ["imhungryinlondon", "Jenna’s guide to where to eat in London"],
+    ["alissa-eady", "Home cooking and lifestyle"],
+    ["skeatcardiff", "Food spots and family days out in South Wales"],
+    ["sarah-trigg", "Cardiff mum and foodie"],
+  ],
+  workTitle: "Fresh from the kitchen.", work: ["work-kitchen-joy", "work-singha", "work-heytea"],
+  steps: [
+    ["Send a short brief", "What you’re serving, where people can get it, timing and budget range."],
+    ["We suggest creators", "Who fits, where their followers are and what they could film."],
+    ["We manage the campaign", "Visits, products, contracts, approvals and ad labels."],
+    ["You see what worked", "Views, saves, codes and bookings where they can be tracked."],
+  ],
+  faq: [
+    ["Who are good food influencers in London?", "It depends on what you’re serving. For London restaurants, drinks and food launches, WEARD represents Jenna of I’m Hungry In London. Around 81% of her audience is in the UK, with London the top city."],
+    ["Can a food creator visit our restaurant?", "Yes. Tell us the location, the dates that suit you and what you’d like people to order, and we’ll suggest who to invite."],
+    ["Do you work with food creators outside London?", "Yes. Our creators in Cardiff cover South Wales, and we can look for others when you need another city."],
+    ["Can they help an Asian food brand launch in the UK?", "Yes. Our creators have worked with HEYTEA and Singha, and our Asiancy service helps Asian brands plan their UK launch."],
+    COST,
+  ],
+  closing: ["Something good", "on the menu?"],
+};
+
+const HONG_KONG = {
+  key: "influencer-marketing-hong-kong", path: "/influencer-marketing-hong-kong", name: "Influencer marketing in Hong Kong", short: "Hong Kong", area: ["Hong Kong", "United Kingdom"],
+  metaTitle: "Influencer Marketing Between Hong Kong and the UK | WEARD",
+  metaDescription: "WEARD helps UK brands reach Hong Kong and Hong Kong brands launch in the UK, with creators and KOLs who understand the people you want to talk to.",
+  title: ["Influencer marketing in", "Hong Kong and the UK."],
+  answer: "WEARD Management is a London creator agency working between the UK and Hong Kong. Through Asiancy, our UK–Asia service, we help UK brands reach people in Hong Kong, and Hong Kong brands launch in the UK. We plan the campaign, find the creators, or KOLs, and manage it from start to finish.",
+  cta: "Tell us your plans", pointsLabel: "Before you start",
+  pointsTitle: ["Two cities,", "two different plans."],
+  points: [
+    ["Write for Hong Kong", "Most people speak Cantonese and read Traditional Chinese. Copy written for mainland China will feel out of place, so we plan it separately."],
+    ["Choose the right apps", "The mix of apps is different from both the UK and mainland China. We check where your customers spend their time before we suggest anyone."],
+    ["Ask for KOLs", "That’s the everyday word for influencers in Hong Kong. It stands for key opinion leader, and it’s what a local team will expect to see in your brief."],
+    ["Coming to the UK", `Hong Kongers in Britain may already know your brand, while most other shoppers won’t. We plan a message for each. ${AD_RULE}`],
+  ],
+  experience: "These creators suit brands coming to the UK. For work in Hong Kong itself, we look for and book creators who live there.",
+  creators: [
+    ["yen", "Hong Kong-Scottish actress and creator"],
+    ["imhungryinlondon", "London food, drinks and travel"],
+    ["the-olive-tree-family", "Scottish family life and trips abroad"],
+    ["jno-pwnr", "Value for money, for apps, shops and travel"],
+  ],
+  workTitle: "Between here and there.", workNote: "UK creators on the road in Asia, and what they brought back.",
+  work: ["work-klook", "work-monzo", "work-nomad"],
+  steps: [
+    ["Send a short brief", "Your product, which direction you’re heading, timing and budget range."],
+    ["We suggest creators", "People based in the right place, with audience details and a reason for each."],
+    ["We manage the campaign", "Contracts, briefs, approvals and posting dates, across both time zones."],
+    ["You see what worked", "Views, clicks, codes and sales where they can be tracked, and what to do next."],
+  ],
+  faq: [
+    ["Can a UK agency run influencer campaigns in Hong Kong?", "Yes. WEARD plans and manages the campaign from London and books creators based in Hong Kong for the brief."],
+    ["Do you represent creators in Hong Kong?", "Nobody on our own roster lives there today. Yen, who is Hong Kong-Scottish, is based in the UK. When a campaign needs someone in Hong Kong, we look for and book the right person."],
+    ["Can you help a Hong Kong brand launch in the UK?", "Yes. We choose UK creators, plan the message and manage the campaign. Decide first whether you want to reach Hong Kongers in Britain, everyone else, or both."],
+    ["Is a Hong Kong campaign the same as a China campaign?", "No. The language, apps and shopping habits differ, so we plan and budget for them separately."],
+    ["How much does a Hong Kong campaign cost?", "It depends on the creators, the platforms and how long you want to use the content. Send us a budget range and we’ll tell you what’s realistic before you commit."],
+  ],
+  closing: ["Heading east,", "or coming west?"],
+};
+
+// In the order the footer lists them.
+export const SERVICES = [AGENCY, FOOD, UGC, HONG_KONG];
+
 // Every page that uses the market layout.
-export const LANDING = [...MARKETS, UGC];
+export const LANDING = [...MARKETS, ...SERVICES];
 
 export const marketFromPath = (path) => LANDING.find((m) => m.path === (path.replace(/\/+$/, "") || "/")) || null;
