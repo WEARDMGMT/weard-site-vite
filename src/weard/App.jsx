@@ -1737,7 +1737,13 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
   } = creator;
   // Case studies are in English only, so other languages keep the plain list.
   const deals = LOCALE === "en" ? dealsFor(creatorSlug(creator)) : [];
-  const otherCampaigns = recent_campaigns.filter((c) => !deals.some((d) => d.brand.toLowerCase() === c.brand.toLowerCase()));
+  // Creators with case studies get one list: those deals, then any other brand they have worked with.
+  const isNew = (brand) => !deals.some((d) => d.brand.toLowerCase() === brand.toLowerCase());
+  const otherBrands = deals.length > 0
+    ? [...new Set([...collaboration_groups.flatMap((g) => g.brands), ...recent_campaigns.filter((c) => !c.category).map((c) => c.brand)])].filter(isNew)
+    : [];
+  const otherCampaigns = deals.length > 0 ? [] : recent_campaigns;
+  const otherGroups = deals.length > 0 ? [] : collaboration_groups;
 
   const [mediaRef, mediaInView] = useInView({ rootMargin: "200px" });
   const mediaVideoRef = useRef(null);
@@ -2105,14 +2111,15 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                       <ArrowRight size={16} aria-hidden="true" />
                     </SiteLink></li>
                   ))}</ul>
+                  {otherBrands.length > 0 && <p className="profile-deals__more">Also worked with {otherBrands.join(", ")}.</p>}
                 </div>
               )}
-              {(collaboration_groups.length > 0 || otherCampaigns.length > 0) && <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
+              {(otherGroups.length > 0 || otherCampaigns.length > 0) && <div className="text-[11px] uppercase tracking-[0.32em] text-neutral-500">
                 {name === "I'm Hungry In London" ? "Ideal Brand Partnerships" : "Featured Partnerships"}
               </div>}
-              {collaboration_groups.length > 0 && (
+              {otherGroups.length > 0 && (
                 <div className="mt-4 space-y-5">
-                  {collaboration_groups.map((group) => (
+                  {otherGroups.map((group) => (
                     <div key={group.category}>
                       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{group.category}</p>
                       <ul className="mt-2 flex flex-wrap gap-2" aria-label={`${group.category} collaborations`}>
@@ -2126,7 +2133,7 @@ function CreatorProfile({ creator, onBack, onEnquire, onJoin }) {
                   ))}
                 </div>
               )}
-              <div className={`${collaboration_groups.length > 0 ? "mt-5" : "mt-4"} grid gap-3`}>
+              <div className={`${otherGroups.length > 0 ? "mt-5" : "mt-4"} grid gap-3`}>
                 {otherCampaigns.map((campaign) => (
                   <div key={`${campaign.brand}-${campaign.year}`} className="group rounded-2xl border border-black/5 bg-white/60 px-4 py-4 shadow-[0_8px_28px_-20px_rgba(0,0,0,0.6)] backdrop-blur-[2px] transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_-24px_rgba(0,0,0,0.65)] dark:border-white/10 dark:bg-white/[0.03]">
                     <p className="mt-2 text-base font-semibold">{campaign.brand}</p>
@@ -2245,6 +2252,15 @@ function WorkClip({ work }) {
 }
 
 function WorkLogo({ work }) {
+  if (work.brands) {
+    const shown = work.brands.slice(0, 3);
+    return (
+      <span className="work-card__logo work-card__logo--set">
+        {shown.map(([brand, logo]) => <img key={brand} src={logo} alt={brand} />)}
+        {work.brands.length > shown.length && <b>+{work.brands.length - shown.length}</b>}
+      </span>
+    );
+  }
   return <span className={`work-card__logo${work.logoDark ? " work-card__logo--dark" : ""}`}>{work.logo ? <img src={work.logo} alt={work.brand} /> : <b>{work.brand}</b>}</span>;
 }
 
@@ -2866,7 +2882,7 @@ function Home({ onExploreRoster, onWorkWithUs, onNav }) {
             <h2 id="home-work">Campaigns we’re proud of.</h2>
             <WorkCards items={LISTED.slice(0, 6)} onNav={onNav} />
             {LISTED.length > 6 && (
-              <SiteLink to="work" onNav={onNav} className="market-button">See all our work <ArrowRight size={16} aria-hidden="true" /></SiteLink>
+              <SiteLink to="work" onNav={onNav} className="market-button">See more campaigns <ArrowRight size={16} aria-hidden="true" /></SiteLink>
             )}
           </div>
         </section>

@@ -1352,6 +1352,10 @@ html:lang(zh) #asiancy-launch-title { max-width: none; font-size: clamp(1.8rem, 
 .profile-deals .work-card__logo { flex-shrink: 0; width: 88px; height: 50px; border: 1px solid rgba(0,0,0,.07); }
 .profile-deals .work-card__logo--dark { border: 0; }
 .profile-deals svg { flex-shrink: 0; }
+.profile-deals__more { margin-top: 1rem; color: #5b5b5b; font-size: .85rem; line-height: 1.5; }
+.work-card__logo--set { width: auto; max-width: 100%; gap: .9rem; align-self: flex-start; }
+.work-card__logo--set img { flex: 0 1 58px; width: 58px; min-width: 0; max-height: 30px; }
+@media (max-width: 640px) { .work-card__logo--set { gap: .6rem; padding-inline: .6rem; } .work-card__logo--set img:nth-child(n+3), .work-card__logo--set b { display: none; } }
 .work-tally { margin-top: clamp(3rem, 6vw, 5rem); }
 .work-tally h2 { font-size: 1.5rem; font-weight: 850; letter-spacing: -.03em; }
 .work-tally ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.75rem; }

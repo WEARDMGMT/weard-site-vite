@@ -532,7 +532,7 @@ export const workFromPath = (path) => {
 // A creator's brand deals, for their profile. Views are that creator's own, not the whole campaign's;
 // small numbers are left out and the category shown instead.
 export const dealsFor = (slug) => WORK.filter((w) => w.creators.includes(slug)).flatMap((w) => {
-  if (w.brands) return w.brands.map(([brand, logo, views]) => ({ brand, logo, result: `${views} views`, to: w.key }));
+  if (w.brands) return w.brands.map(([brand, logo, views]) => ({ brand, logo, result: `${views} views`, to: w.key, views: count(views) }));
   const own = w.posts.flatMap((p) => p.items).filter((p) => p.by === slug).flatMap((p) => p.links).reduce((t, l) => t + count(l.views), 0);
-  return [{ brand: w.brand, logo: w.logo, logoDark: w.logoDark, result: own >= 5e4 ? `${short(own >= 1e6 ? Math.floor(own / 1e5) * 1e5 : own)} views` : w.category, to: w.key }];
-});
+  return [{ brand: w.brand, logo: w.logo, logoDark: w.logoDark, result: own >= 5e4 ? `${short(own >= 1e6 ? Math.floor(own / 1e5) * 1e5 : own)} views` : w.category, to: w.key, views: own }];
+}).sort((a, b) => b.views - a.views);
